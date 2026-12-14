@@ -1,0 +1,10 @@
+---
+description: JSON Schema v2.0, localization scope, contribution review, and AI BYOK prompt rules
+globs: ["packages/schemas/**/*", "crates/vedict-core/**/*", "crates/vedict-ai/**/*"]
+---
+# Data Contract & AI BYOK Rules
+- All export/import payloads MUST conform to `schemaVersion: "2.0"` defined in `packages/schemas/schema-v2.json`.
+- Support 6 target languages (`vi`, `ja`, `zh`, `ko`, `fr`, `de`) from English (`en`) and 5 domains (`tech`, `medical`, `legal`, `finance`, `engineering`).
+- Support 5 BYOK provider families: `openai`, `anthropic`, `gemini`, `openrouter`, `custom` (OpenAI-compatible).
+- Support prompt template interpolation for `{{word}}`, `{{targetLang}}`, `{{domain}}`, and `{{standard}}`.
+- Auto-classify submitted contributions as `translation_edit` when `word` matches an existing term (case-insensitive) or `new_term` otherwise; merge into FTS5 atomically on approval.

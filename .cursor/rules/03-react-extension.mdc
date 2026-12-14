@@ -1,0 +1,10 @@
+---
+description: Browser Extension (WXT + React 19 + Shadow DOM) architecture rules
+globs: ["apps/extension/**/*"]
+---
+# Browser Extension Rules
+- Build with WXT (Manifest V3) + React 19 reusing `@vedict/ui` and `@vedict/design-tokens`.
+- Mount the Inline Selection Popover (`Tra trực tiếp khi bôi đen`) exclusively inside a Shadow DOM root (`createShadowRootUi`) with injected `tokens.css` so host-page CSS never leaks.
+- Position the floating inline popover dynamically relative to `Selection.getRangeAt(0).getBoundingClientRect()` using `@floating-ui/dom` with flip/shift middleware.
+- Include searchable Target Language and Domain overrides directly inside the Inline Popover, Popup, and Side Panel, inheriting defaults from Desktop Settings.
+- Never store raw BYOK API keys in `chrome.storage`; proxy AI Explain calls through the local Rust bridge.

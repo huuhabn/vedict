@@ -1,0 +1,18 @@
+---
+description: Strict vedict macOS solid-surface design system & anti-AI-slop metadata rules for all React & CSS files
+globs: ["packages/ui/**/*", "packages/design-tokens/**/*", "apps/desktop/src/**/*", "apps/extension/**/*"]
+---
+# vedict Design System Rules
+- Use ONLY semantic CSS custom properties from `packages/design-tokens/tokens.css` (`--vd-*`).
+- Default UI font MUST be **Open Sans** (`--vd-font-ui`), with `scrollbar-gutter: stable; scrollbar-width: thin;` on all scroll containers so toggling scrollbars never shifts layout width.
+- NEVER introduce purple, indigo, violet, or multi-color gradients (including on AI components).
+- NEVER use `backdrop-filter`, decorative glows, or `shadow-xl`.
+- Render monochrome stroke icons without tinted square/circle background wrappers.
+- NEVER use decorative emojis in UI strings, placeholders, or comments.
+- **NO Pill / Chip / Badge Metadata (Anti-AI-Agent Rule)**:
+  - NEVER style metadata — dimensions, language pairs (`EN → VI`), categories/domains (`CNTT`, `Y học`, `Tài chính`, `Pháp lý`), counts (`18`, `4`, `+84`), status labels, filenames, or eyebrow descriptors — as rounded pills, chips, or tinted badges (`border-radius: 999px`, pastel fills, uppercase bold boxes).
+  - Render ALL metadata as **plain, unbolded text** (`font-weight: 400`, `--vd-ink-secondary` or `--vd-ink-muted`), separated by quiet middle dots (`·`) or a subtle `1px solid var(--vd-border-subtle)` hairline border/divider ONLY when structural framing is needed.
+  - Keep inline content/metadata free of unnecessary bolding (`font-weight: 400`); reserve bold (`600`–`800`) strictly for primary structural headings and headwords.
+  - For filter/language switchers, use flush `2px` bottom-underline tabs or plain text tabs with hairline dividers — never rounded pill strips.
+- Use neutral gray Shimmer skeletons (`--vd-shimmer-base` -> `--vd-shimmer-highlight`) for AI Explain loading states.
+- Keep top navigation single-row on desktop (`flex-wrap: nowrap`) and preserve compact card layouts on narrow viewports.

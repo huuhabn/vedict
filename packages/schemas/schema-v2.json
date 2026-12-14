@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vedict.dev/schemas/v2.0/core.schema.json",
+  "title": "vedict Canonical Data Contracts v2.0",
+  "$defs": {
+    "TargetLanguage": {
+      "type": "string",
+      "enum": [
+        "vi",
+        "ja",
+        "zh",
+        "ko",
+        "fr",
+        "de"
+      ]
+    },
+    "Domain": {
+      "type": "string",
+      "enum": [
+        "tech",
+        "medical",
+        "legal",
+        "finance",
+        "engineering"
+      ]
+    },
+    "DomainScope": {
+      "type": "string",
+      "enum": [
+        "all",
+        "tech",
+        "medical",
+        "legal",
+        "finance",
+        "engineering"
+      ]
+    },
+    "AiProvider": {
+      "type": "string",
+      "enum": [
+        "openai",
+        "anthropic",
+        "gemini",
+        "openrouter",
+        "custom"
+      ]
+    },
+    "AiByokConfig": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "provider",
+        "model",
+        "baseUrl",
+        "temperature",
+        "autoExplain",
+        "promptPreset",
+        "customPrompt"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "provider": {
+          "$ref": "#/$defs/AiProvider"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "apiKeyMasked": {
+          "type": "string",
+          "description": "Masked representation only; raw key lives exclusively in OS Keychain."
+        },
+        "baseUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "autoExplain": {
+          "type": "boolean"
+        },
+        "promptPreset": {
+          "type": "string",
+          "enum": [
+            "deep",
+            "pitfall",
+            "concise"
+          ]
+        },
+        "customPrompt": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SystemConfigExportV2": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "app",
+        "appearance",
+        "localization",
+        "scope",
+        "aiByok"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "2.0"
+        },
+        "app": {
+          "const": "vedict"
+        },
+        "appearance": {
+          "type": "object",
+          "required": [
+            "theme",
+            "readingSize",
+            "readingFamily",
+            "displayMode"
+          ],
+          "properties": {
+            "theme": {
+              "type": "string",
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            "readingSize": {
+              "type": "string"
+            },
+            "readingFamily": {
+              "type": "string",
+              "enum": [
+                "serif",
+                "sans"
+              ]
+            },
+            "displayMode": {
+              "type": "string",
+              "enum": [
+                "bilingual",
+                "en-first",
+                "vi-first"
+              ]
+            }
+          }
+        },
+        "localization": {
+          "type": "object",
+          "required": [
+            "uiLanguage",
+            "sourceLanguage",
+            "defaultTargetLanguage",
+            "activeTargetLanguage"
+          ],
+          "properties": {
+            "uiLanguage": {
+              "type": "string"
+            },
+            "sourceLanguage": {
+              "const": "en"
+            },
+            "defaultTargetLanguage": {
+              "$ref": "#/$defs/TargetLanguage"
+            },
+            "activeTargetLanguage": {
+              "$ref": "#/$defs/TargetLanguage"
+            },
+            "supportedTargetLanguages": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TargetLanguage"
+              }
+            }
+          }
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "defaultDomain",
+            "activeDomain",
+            "inheritSettingsScope"
+          ],
+          "properties": {
+            "defaultDomain": {
+              "$ref": "#/$defs/DomainScope"
+            },
+            "activeDomain": {
+              "$ref": "#/$defs/DomainScope"
+            },
+            "inheritSettingsScope": {
+              "type": "boolean"
+            },
+            "isTemporarilyOverridden": {
+              "type": "boolean"
+            }
+          }
+        },
+        "aiByok": {
+          "$ref": "#/$defs/AiByokConfig"
+        }
+      }
+    },
+    "ContributionRecordV2": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "status",
+        "word",
+        "sourceLang",
+        "targetLang",
+        "domain",
+        "proposedMeaning",
+        "definition",
+        "author"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "new_term",
+            "translation_edit"
+          ]
+        },
+        "targetTermId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ipa": {
+          "type": "string"
+        },
+        "sourceLang": {
+          "const": "en"
+        },
+        "targetLang": {
+          "$ref": "#/$defs/TargetLanguage"
+        },
+        "domain": {
+          "$ref": "#/$defs/Domain"
+        },
+        "proposedMeaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "example": {
+          "type": "string"
+        },
+        "standard": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "likes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewNote": {
+          "type": "string"
+        },
+        "mergedTermId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

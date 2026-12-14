@@ -1,0 +1,10 @@
+---
+description: Rust, SQLite FTS5, Keychain BYOK, and Tauri v2 backend guidelines
+globs: ["crates/**/*", "apps/desktop/src-tauri/**/*"]
+---
+# Rust & Tauri v2 Backend Rules
+- Keep pure domain logic in `crates/vedict-core`, `.vdict` pack management in `crates/vedict-packs`, and LLM clients in `crates/vedict-ai`; keep `src-tauri` as a thin command/tray/bridge adapter.
+- Use `rusqlite` with bundled SQLite3 and FTS5 (`unicode61 remove_diacritics 2`) so Vietnamese diacritic-free search works in <1ms.
+- Store BYOK API keys exclusively via the `keyring` crate (macOS Keychain). Never log API keys or serialize raw keys in exported JSON.
+- Bind the Extension local bridge strictly to `127.0.0.1:47821` with pairing token validation and Extension Origin checks.
+- Log using structured plain-text prefixes `[INFO]`, `[WARN]`, `[ERR]` (no emojis).

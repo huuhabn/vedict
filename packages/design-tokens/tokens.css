@@ -1,0 +1,518 @@
+/* ==========================================================================
+   vedict — Official Design Tokens (v2.3)
+   - Default UI Font: Open Sans (with macOS SF Pro & Inter fallbacks)
+   - 6 Solid-Surface macOS Theme Presets (Light & Dark Graphite)
+   - 5 Zero-Purple Semantic Accent Palettes
+   - UI Density & Corner Radius Scales
+   - Stable Thin Scrollbars (scrollbar-gutter: stable; scrollbar-width: thin)
+   - Neutral macOS Shimmer Skeleton Tokens
+   ========================================================================== */
+
+:root,
+[data-theme="light"],
+[data-theme="light"][data-theme-preset="macos-classic"] {
+  /* Surfaces (Solid Opaque — Zero Glassmorphism) */
+  --vd-surface-backdrop: #EEF0F4;
+  --vd-surface-canvas: #FFFFFF;
+  --vd-surface-sidebar: #F6F7F9;
+  --vd-surface-subtle: #EEF0F4;
+  --vd-surface-hover: #ECEFF3;
+  --vd-surface-selected: #E4E8EE;
+  --vd-surface-track: #EAECEF;
+  --vd-surface-elevated: #FFFFFF;
+  --vd-scrim: rgba(20, 23, 26, 0.26);
+
+  /* Borders */
+  --vd-border-subtle: #E4E7EC;
+  --vd-border-default: #D0D5DD;
+  --vd-border-strong: #B8C0CC;
+
+  /* Ink & Icons */
+  --vd-ink-primary: #14171A;
+  --vd-ink-secondary: #4A5564;
+  --vd-ink-muted: #6B7280;
+  --vd-icon-default: #4A5564;
+  --vd-icon-active: #14171A;
+
+  /* Brand Accents (Zero Purple / Indigo / Violet) */
+  --vd-accent-blue: #0A58CA;
+  --vd-accent-blue-hover: #0847A6;
+  --vd-accent-blue-surface: #EDF4FF;
+  --vd-accent-blue-border: #C7DDFF;
+  --vd-accent-terracotta: #C2410C;
+  --vd-accent-terracotta-surface: #FFF3EE;
+
+  /* Semantic Domain Badges */
+  --vd-domain-tech-fg: #0A58CA;
+  --vd-domain-tech-bg: #EDF4FF;
+  --vd-domain-tech-border: #C7DDFF;
+
+  --vd-domain-medical-fg: #0F766E;
+  --vd-domain-medical-bg: #EDFBF8;
+  --vd-domain-medical-border: #B5EBE1;
+
+  --vd-domain-legal-fg: #475569;
+  --vd-domain-legal-bg: #F1F5F9;
+  --vd-domain-legal-border: #CBD5E1;
+
+  --vd-domain-finance-fg: #9A5B13;
+  --vd-domain-finance-bg: #FDF6E9;
+  --vd-domain-finance-border: #F3DCB0;
+
+  --vd-domain-engineering-fg: #B42318;
+  --vd-domain-engineering-bg: #FEF3F2;
+  --vd-domain-engineering-border: #FECDCA;
+
+  /* Typography (Default UI Font: Open Sans) */
+  --vd-font-ui: 'Open Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif;
+  --vd-font-display: 'Open Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif;
+  --vd-font-reading: 'New York', 'Iowan Old Style', 'Georgia', 'Times New Roman', serif;
+  --vd-font-mono: 'SF Mono', 'JetBrains Mono', 'Menlo', 'Consolas', ui-monospace, monospace;
+  --vd-reading-size: 16px;
+  --vd-reading-lh: 1.68;
+  --vd-reading-family: var(--vd-font-reading);
+
+  /* Geometry & 3 Purposeful Elevation Tiers */
+  --vd-radius-window: 12px;
+  --vd-radius-panel: 8px;
+  --vd-radius-control: 6px;
+  --vd-radius-tag: 4px;
+  --vd-radius-pill: 9999px;
+
+  --vd-elevation-flat: none;
+  --vd-elevation-popover: 0 2px 8px rgba(20, 23, 26, 0.06), 0 0 0 1px rgba(20, 23, 26, 0.08);
+  --vd-elevation-window: 0 8px 24px rgba(20, 23, 26, 0.09), 0 0 0 1px rgba(20, 23, 26, 0.10);
+
+  /* Neutral Shimmer Skeleton */
+  --vd-shimmer-base: #EAECEF;
+  --vd-shimmer-highlight: #F7F8FA;
+
+  /* Density Spacing */
+  --vd-space-row-y: 12px;
+  --vd-space-row-x: 15px;
+  --vd-space-pane-y: 22px;
+  --vd-space-pane-x: 26px;
+}
+
+/* ==========================================================================
+   BASE DARK MODE (macOS Classic Graphite)
+   ========================================================================== */
+[data-theme="dark"],
+[data-theme="dark"][data-theme-preset="macos-classic"] {
+  --vd-surface-backdrop: #121519;
+  --vd-surface-canvas: #181B20;
+  --vd-surface-sidebar: #1F2329;
+  --vd-surface-subtle: #272C34;
+  --vd-surface-hover: #262B33;
+  --vd-surface-selected: #2D333D;
+  --vd-surface-track: #272C34;
+  --vd-surface-elevated: #232830;
+  --vd-scrim: rgba(0, 0, 0, 0.56);
+
+  --vd-border-subtle: #2A303A;
+  --vd-border-default: #363E4A;
+  --vd-border-strong: #4A5464;
+
+  --vd-ink-primary: #F3F5F8;
+  --vd-ink-secondary: #A5AEBC;
+  --vd-ink-muted: #7C8696;
+  --vd-icon-default: #A5AEBC;
+  --vd-icon-active: #F3F5F8;
+
+  --vd-accent-blue: #4D94FF;
+  --vd-accent-blue-hover: #6BA6FF;
+  --vd-accent-blue-surface: #16263D;
+  --vd-accent-blue-border: #274775;
+  --vd-accent-terracotta: #EA6A2B;
+  --vd-accent-terracotta-surface: #361C12;
+
+  --vd-domain-tech-fg: #7CB3FF;
+  --vd-domain-tech-bg: #16263D;
+  --vd-domain-tech-border: #274775;
+
+  --vd-domain-medical-fg: #5EEAD4;
+  --vd-domain-medical-bg: #12332F;
+  --vd-domain-medical-border: #1F5B54;
+
+  --vd-domain-legal-fg: #CBD5E1;
+  --vd-domain-legal-bg: #252C36;
+  --vd-domain-legal-border: #3E4856;
+
+  --vd-domain-finance-fg: #F5B969;
+  --vd-domain-finance-bg: #362510;
+  --vd-domain-finance-border: #66451C;
+
+  --vd-domain-engineering-fg: #FCA5A5;
+  --vd-domain-engineering-bg: #4A1815;
+  --vd-domain-engineering-border: #8A2D26;
+
+  --vd-elevation-popover: 0 2px 8px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --vd-elevation-window: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.10);
+
+  --vd-shimmer-base: #232830;
+  --vd-shimmer-highlight: #313844;
+}
+
+/* ==========================================================================
+   THEME PRESETS (Warm Paper, Nordic Slate, Clinical Sage, High Contrast, Neutral Mono)
+   ========================================================================== */
+[data-theme="light"][data-theme-preset="warm-paper"] {
+  --vd-surface-backdrop: #EDE9E0;
+  --vd-surface-canvas: #FAF8F4;
+  --vd-surface-sidebar: #F3EFE7;
+  --vd-surface-subtle: #ECE7DD;
+  --vd-surface-hover: #EAE4D8;
+  --vd-surface-selected: #E2DBCD;
+  --vd-surface-track: #E7E2D8;
+  --vd-surface-elevated: #FAF8F4;
+  --vd-border-subtle: #E3DDD1;
+  --vd-border-default: #CFC7B8;
+  --vd-border-strong: #B5AC9B;
+  --vd-ink-primary: #1F1D1A;
+  --vd-ink-secondary: #57524A;
+  --vd-ink-muted: #787166;
+  --vd-shimmer-base: #EAE4D9;
+  --vd-shimmer-highlight: #F5F1E9;
+}
+[data-theme="dark"][data-theme-preset="warm-paper"] {
+  --vd-surface-backdrop: #151311;
+  --vd-surface-canvas: #1C1917;
+  --vd-surface-sidebar: #23201D;
+  --vd-surface-subtle: #2C2824;
+  --vd-surface-hover: #2A2622;
+  --vd-surface-selected: #342F2A;
+  --vd-surface-track: #2C2824;
+  --vd-surface-elevated: #25211E;
+  --vd-border-subtle: #302B26;
+  --vd-border-default: #3E3832;
+  --vd-border-strong: #544C44;
+  --vd-ink-primary: #F5F2EC;
+  --vd-ink-secondary: #B6AFA4;
+  --vd-ink-muted: #8C8479;
+  --vd-shimmer-base: #282420;
+  --vd-shimmer-highlight: #36302B;
+}
+
+[data-theme="light"][data-theme-preset="nordic-slate"] {
+  --vd-surface-backdrop: #E8EEF5;
+  --vd-surface-canvas: #F9FBFD;
+  --vd-surface-sidebar: #EFF4F8;
+  --vd-surface-subtle: #E6EDF4;
+  --vd-surface-hover: #E5ECF4;
+  --vd-surface-selected: #DCE5EF;
+  --vd-surface-track: #E2E9F1;
+  --vd-surface-elevated: #FFFFFF;
+  --vd-border-subtle: #DCE4EE;
+  --vd-border-default: #C4D0DF;
+  --vd-border-strong: #A5B4C8;
+  --vd-ink-primary: #0F172A;
+  --vd-ink-secondary: #475569;
+  --vd-ink-muted: #64748B;
+  --vd-shimmer-base: #E4EBF3;
+  --vd-shimmer-highlight: #F3F7FB;
+}
+[data-theme="dark"][data-theme-preset="nordic-slate"] {
+  --vd-surface-backdrop: #0E131B;
+  --vd-surface-canvas: #131A24;
+  --vd-surface-sidebar: #19222F;
+  --vd-surface-subtle: #212C3C;
+  --vd-surface-hover: #202B3A;
+  --vd-surface-selected: #273547;
+  --vd-surface-track: #212C3C;
+  --vd-surface-elevated: #1C2634;
+  --vd-border-subtle: #243042;
+  --vd-border-default: #314056;
+  --vd-border-strong: #475A75;
+  --vd-ink-primary: #F1F5F9;
+  --vd-ink-secondary: #9FB0C4;
+  --vd-ink-muted: #74879E;
+  --vd-shimmer-base: #1E2836;
+  --vd-shimmer-highlight: #2B384A;
+}
+
+[data-theme="light"][data-theme-preset="clinical-sage"] {
+  --vd-surface-backdrop: #E9F0EE;
+  --vd-surface-canvas: #FFFFFF;
+  --vd-surface-sidebar: #F3F7F6;
+  --vd-surface-subtle: #EBF2F0;
+  --vd-surface-hover: #E6EFEC;
+  --vd-surface-selected: #DCE8E4;
+  --vd-surface-track: #E4ECE9;
+  --vd-surface-elevated: #FFFFFF;
+  --vd-border-subtle: #DCE7E4;
+  --vd-border-default: #C4D6D1;
+  --vd-border-strong: #A4BEB7;
+  --vd-ink-primary: #12211E;
+  --vd-ink-secondary: #455B56;
+  --vd-ink-muted: #647A75;
+  --vd-shimmer-base: #E5EEEC;
+  --vd-shimmer-highlight: #F4F9F8;
+}
+[data-theme="dark"][data-theme-preset="clinical-sage"] {
+  --vd-surface-backdrop: #0F1715;
+  --vd-surface-canvas: #141E1C;
+  --vd-surface-sidebar: #1A2624;
+  --vd-surface-subtle: #22312E;
+  --vd-surface-hover: #212F2C;
+  --vd-surface-selected: #283A36;
+  --vd-surface-track: #22312E;
+  --vd-surface-elevated: #1C2A27;
+  --vd-border-subtle: #253633;
+  --vd-border-default: #324844;
+  --vd-border-strong: #48635E;
+  --vd-ink-primary: #EFF6F4;
+  --vd-ink-secondary: #9DB6B0;
+  --vd-ink-muted: #748E88;
+  --vd-shimmer-base: #1E2D2A;
+  --vd-shimmer-highlight: #2A3E3A;
+}
+
+[data-theme="light"][data-theme-preset="high-contrast"] {
+  --vd-surface-backdrop: #E4E7EC;
+  --vd-surface-canvas: #FFFFFF;
+  --vd-surface-sidebar: #F2F4F7;
+  --vd-surface-subtle: #E6E9EF;
+  --vd-surface-hover: #E2E6ED;
+  --vd-surface-selected: #D5DCE6;
+  --vd-surface-track: #DCE1E8;
+  --vd-surface-elevated: #FFFFFF;
+  --vd-border-subtle: #CBD2DC;
+  --vd-border-default: #98A2B3;
+  --vd-border-strong: #667085;
+  --vd-ink-primary: #0B0D0F;
+  --vd-ink-secondary: #2E3642;
+  --vd-ink-muted: #4B5563;
+  --vd-shimmer-base: #DFE3E8;
+  --vd-shimmer-highlight: #F3F5F8;
+}
+[data-theme="dark"][data-theme-preset="high-contrast"] {
+  --vd-surface-backdrop: #0B0D10;
+  --vd-surface-canvas: #111418;
+  --vd-surface-sidebar: #181C22;
+  --vd-surface-subtle: #222730;
+  --vd-surface-hover: #242A34;
+  --vd-surface-selected: #2E3643;
+  --vd-surface-track: #232933;
+  --vd-surface-elevated: #1B2028;
+  --vd-border-subtle: #353E4B;
+  --vd-border-default: #525E70;
+  --vd-border-strong: #768499;
+  --vd-ink-primary: #F8FAFC;
+  --vd-ink-secondary: #CBD5E1;
+  --vd-ink-muted: #94A3B8;
+  --vd-shimmer-base: #252B35;
+  --vd-shimmer-highlight: #384150;
+}
+
+[data-theme="light"][data-theme-preset="neutral-mono"] {
+  --vd-surface-backdrop: #EDEDED;
+  --vd-surface-canvas: #FFFFFF;
+  --vd-surface-sidebar: #F5F5F5;
+  --vd-surface-subtle: #EFEFEF;
+  --vd-surface-hover: #EBEBEB;
+  --vd-surface-selected: #E4E4E4;
+  --vd-surface-track: #EAEAEA;
+  --vd-surface-elevated: #FFFFFF;
+  --vd-border-subtle: #E5E5E5;
+  --vd-border-default: #D4D4D4;
+  --vd-border-strong: #A3A3A3;
+  --vd-ink-primary: #171717;
+  --vd-ink-secondary: #525252;
+  --vd-ink-muted: #737373;
+  --vd-shimmer-base: #EAEAEA;
+  --vd-shimmer-highlight: #F7F7F7;
+}
+[data-theme="dark"][data-theme-preset="neutral-mono"] {
+  --vd-surface-backdrop: #111111;
+  --vd-surface-canvas: #171717;
+  --vd-surface-sidebar: #1E1E1E;
+  --vd-surface-subtle: #262626;
+  --vd-surface-hover: #252525;
+  --vd-surface-selected: #2E2E2E;
+  --vd-surface-track: #262626;
+  --vd-surface-elevated: #212121;
+  --vd-border-subtle: #2A2A2A;
+  --vd-border-default: #383838;
+  --vd-border-strong: #525252;
+  --vd-ink-primary: #F5F5F5;
+  --vd-ink-secondary: #A3A3A3;
+  --vd-ink-muted: #737373;
+  --vd-shimmer-base: #242424;
+  --vd-shimmer-highlight: #333333;
+}
+
+/* ==========================================================================
+   ACCENT PALETTES (Zero Purple)
+   ========================================================================== */
+[data-theme="light"][data-accent="teal"] {
+  --vd-accent-blue: #0F766E;
+  --vd-accent-blue-hover: #0D5E58;
+  --vd-accent-blue-surface: #EDFBF8;
+  --vd-accent-blue-border: #B5EBE1;
+}
+[data-theme="dark"][data-accent="teal"] {
+  --vd-accent-blue: #2DD4BF;
+  --vd-accent-blue-hover: #5EEAD4;
+  --vd-accent-blue-surface: #12332F;
+  --vd-accent-blue-border: #1F5B54;
+}
+
+[data-theme="light"][data-accent="terracotta"] {
+  --vd-accent-blue: #C2410C;
+  --vd-accent-blue-hover: #9A3412;
+  --vd-accent-blue-surface: #FFF3EE;
+  --vd-accent-blue-border: #F5C4B0;
+}
+[data-theme="dark"][data-accent="terracotta"] {
+  --vd-accent-blue: #EA6A2B;
+  --vd-accent-blue-hover: #F3844D;
+  --vd-accent-blue-surface: #361C12;
+  --vd-accent-blue-border: #6E351E;
+}
+
+[data-theme="light"][data-accent="amber"] {
+  --vd-accent-blue: #B45309;
+  --vd-accent-blue-hover: #92400E;
+  --vd-accent-blue-surface: #FDF6E9;
+  --vd-accent-blue-border: #F3DCB0;
+}
+[data-theme="dark"][data-accent="amber"] {
+  --vd-accent-blue: #F59E0B;
+  --vd-accent-blue-hover: #FBBF24;
+  --vd-accent-blue-surface: #362510;
+  --vd-accent-blue-border: #66451C;
+}
+
+[data-theme="light"][data-accent="graphite"] {
+  --vd-accent-blue: #1F2937;
+  --vd-accent-blue-hover: #111827;
+  --vd-accent-blue-surface: #F1F3F6;
+  --vd-accent-blue-border: #CBD2DC;
+}
+[data-theme="dark"][data-accent="graphite"] {
+  --vd-accent-blue: #CBD5E1;
+  --vd-accent-blue-hover: #E2E8F0;
+  --vd-accent-blue-surface: #252B35;
+  --vd-accent-blue-border: #475569;
+}
+
+/* ==========================================================================
+   DENSITY & CORNER RADIUS SCALES
+   ========================================================================== */
+[data-density="compact"] {
+  --vd-space-row-y: 9px;
+  --vd-space-row-x: 13px;
+  --vd-space-pane-y: 16px;
+  --vd-space-pane-x: 20px;
+}
+[data-density="comfortable"] {
+  --vd-space-row-y: 15px;
+  --vd-space-row-x: 17px;
+  --vd-space-pane-y: 26px;
+  --vd-space-pane-x: 30px;
+}
+
+[data-radius="sharp"] {
+  --vd-radius-window: 8px;
+  --vd-radius-panel: 5px;
+  --vd-radius-control: 4px;
+}
+[data-radius="soft"] {
+  --vd-radius-window: 16px;
+  --vd-radius-panel: 11px;
+  --vd-radius-control: 9px;
+}
+
+/* ==========================================================================
+   STABLE THIN SCROLLBAR SYSTEM (Zero Layout Width Shift)
+   ========================================================================== */
+html,
+.vd-scroll {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vd-border-default) transparent;
+}
+html::-webkit-scrollbar,
+.vd-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+html::-webkit-scrollbar-track,
+.vd-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+html::-webkit-scrollbar-thumb,
+.vd-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--vd-border-default);
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+html::-webkit-scrollbar-thumb:hover,
+.vd-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--vd-border-strong);
+}
+
+/* ==========================================================================
+   NEUTRAL SHIMMER ANIMATION (Zero Glow / Zero Purple)
+   ========================================================================== */
+@keyframes vdShimmer {
+  0% { background-position: -420px 0; }
+  100% { background-position: 420px 0; }
+}
+.vd-shimmer-bar {
+  border-radius: var(--vd-radius-tag);
+  background-color: var(--vd-shimmer-base);
+  background-image: linear-gradient(
+    90deg,
+    var(--vd-shimmer-base) 0%,
+    var(--vd-shimmer-highlight) 48%,
+    var(--vd-shimmer-base) 100%
+  );
+  background-size: 420px 100%;
+  background-repeat: no-repeat;
+  animation: vdShimmer 1.25s linear infinite;
+}
+
+
+/* ==========================================================================
+   Plain-Text Metadata Pattern (v2.3 — Anti-Pill / Anti-Badge Rule)
+   Metadata (dimensions, language, category/domain, counts, statuses, specs)
+   MUST be rendered as plain unbolded text (font-weight: 400), never as
+   rounded pills, chips, or tinted badges. Add 1px hairline borders only when
+   structural separation is needed.
+   ========================================================================== */
+.vd-meta-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--vd-ink-secondary);
+}
+.vd-meta-item {
+  font-weight: 400;
+  color: var(--vd-ink-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+.vd-meta-item--bordered {
+  padding-left: 8px;
+  border-left: 1px solid var(--vd-border-subtle);
+}
+.vd-meta-item--boxed {
+  padding: 2px 7px;
+  border: 1px solid var(--vd-border-subtle);
+  border-radius: 3px;
+  background: transparent;
+  font-weight: 400;
+}
+.vd-meta-count {
+  font-family: var(--vd-font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--vd-ink-muted);
+}
