@@ -1,0 +1,231 @@
+@import "@vedict/design-tokens/tokens.css";
+
+.vd-ui-root {
+  font-family: var(--vd-font-ui);
+  color: var(--vd-ink-primary);
+  background: var(--vd-surface-canvas);
+}
+
+.vd-scope-bar,
+.vd-dropdown,
+.vd-term-list,
+.vd-term-detail {
+  font-family: var(--vd-font-ui);
+  color: var(--vd-ink-primary);
+  background: var(--vd-surface-canvas);
+  border: 1px solid var(--vd-border-subtle);
+  box-shadow: var(--vd-elevation-flat);
+}
+
+.vd-scope-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--vd-space-row-y) var(--vd-space-row-x);
+}
+
+.vd-scope-meta {
+  font-weight: 400;
+  color: var(--vd-ink-secondary);
+}
+
+.vd-scope-reset {
+  font: inherit;
+  font-weight: 400;
+  color: var(--vd-ink-secondary);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.vd-scope-reset:hover {
+  color: var(--vd-ink-primary);
+}
+
+.vd-dropdown {
+  position: relative;
+  min-width: 180px;
+}
+
+.vd-dropdown-list {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 5;
+}
+
+.vd-dropdown-plain {
+  min-width: 168px;
+  border: 0;
+  background: transparent;
+}
+
+.vd-dropdown-plain .vd-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 12px;
+  min-height: 42px;
+}
+
+.vd-combo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vd-accent-blue);
+  flex: 0 0 auto;
+}
+
+.vd-dropdown-plain .vd-dropdown-list,
+.vd-dropdown-plain .vd-dropdown-search {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  z-index: 4;
+  width: 220px;
+}
+
+.vd-dropdown-plain .vd-dropdown-search {
+  top: calc(100% + 6px);
+  box-shadow: var(--vd-elevation-popover);
+}
+
+.vd-dropdown-plain .vd-dropdown-list {
+  top: calc(100% + 42px);
+}
+
+.vd-dropdown-trigger,
+.vd-dropdown-search {
+  width: 100%;
+  font: inherit;
+  font-weight: 400;
+  color: var(--vd-ink-primary);
+  background: var(--vd-surface-canvas);
+  border: 1px solid var(--vd-border-default);
+  border-radius: var(--vd-radius-control);
+  padding: 6px 10px;
+}
+
+.vd-dropdown-list {
+  margin: 4px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--vd-surface-elevated);
+  border: 1px solid var(--vd-border-subtle);
+  box-shadow: var(--vd-elevation-popover);
+  max-height: 220px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.vd-dropdown-option {
+  display: block;
+  width: 100%;
+  text-align: start;
+  font: inherit;
+  font-weight: 400;
+  color: var(--vd-ink-primary);
+  background: transparent;
+  border: 0;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.vd-dropdown-option[aria-selected="true"],
+.vd-dropdown-option:hover {
+  background: var(--vd-surface-selected);
+}
+
+.vd-term-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.vd-term-row {
+  display: block;
+  width: 100%;
+  text-align: start;
+  font: inherit;
+  color: var(--vd-ink-primary);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--vd-border-subtle);
+  padding: var(--vd-space-row-y) var(--vd-space-row-x);
+  cursor: pointer;
+}
+
+.vd-term-row[aria-selected="true"],
+.vd-term-row:hover {
+  background: var(--vd-surface-selected);
+}
+
+.vd-term-headword {
+  font-weight: 600;
+  color: var(--vd-ink-primary);
+}
+
+.vd-term-meta {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  color: var(--vd-ink-muted);
+}
+
+.vd-term-detail {
+  padding: var(--vd-space-pane-y) var(--vd-space-pane-x);
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.vd-term-detail h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.vd-term-detail p {
+  margin: 0 0 12px;
+  font-weight: 400;
+  color: var(--vd-ink-secondary);
+}
+
+.vd-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  border-bottom: 1px solid var(--vd-border-subtle);
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.vd-tab {
+  font: inherit;
+  font-weight: 400;
+  color: var(--vd-ink-secondary);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.vd-tab[aria-selected="true"] {
+  color: var(--vd-ink-primary);
+  border-bottom-color: var(--vd-ink-primary);
+}
+
+[data-ui-lang="ar"] {
+  --vd-font-ui: "Open Sans", "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", sans-serif;
+  --vd-font-display: "Open Sans", "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", sans-serif;
+}

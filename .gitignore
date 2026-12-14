@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+.turbo/
+target/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+
+# WXT
+.wxt/
+.output/
+
+# Environment and logs
+.env
+.env.*
+*.log
+
+# OS
+.DS_Store
+
+# Graphify local outputs (rebuildable)
+graphify-out/

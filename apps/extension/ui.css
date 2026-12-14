@@ -1,0 +1,345 @@
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  background: var(--vd-surface-canvas);
+  color: var(--vd-ink-primary);
+  font-family: var(--vd-font-ui);
+}
+
+.vd-ext-shell,
+.vd-ext-panel,
+.vd-ext-options {
+  background: var(--vd-surface-canvas);
+  color: var(--vd-ink-primary);
+  font-family: var(--vd-font-ui);
+}
+
+.vd-ext-popup {
+  width: 360px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.vd-ext-head,
+.vd-ext-foot,
+.vd-ext-scope,
+.vd-ext-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.vd-ext-head,
+.vd-ext-foot {
+  border-bottom: 1px solid var(--vd-border-subtle);
+}
+
+.vd-ext-foot {
+  border-bottom: 0;
+  border-top: 1px solid var(--vd-border-subtle);
+}
+
+.vd-ext-body,
+.vd-ext-scroll,
+.vd-ext-options-nav,
+.vd-ext-options-content {
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.vd-ext-body {
+  padding: 10px 12px 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.vd-ext-brand {
+  font-weight: 600;
+}
+
+.vd-ext-search,
+.vd-ext-options input,
+.vd-ext-options textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 400;
+  color: var(--vd-ink-primary);
+  background: var(--vd-surface-canvas);
+  border: 1px solid var(--vd-border-default);
+  border-radius: var(--vd-radius-control);
+  padding: 8px 10px;
+}
+
+.vd-ext-btn,
+.vd-text-btn {
+  font: inherit;
+  font-weight: 400;
+  color: var(--vd-ink-secondary);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.vd-primary-btn {
+  font: inherit;
+  font-weight: 400;
+  color: var(--vd-surface-canvas);
+  background: var(--vd-accent-blue);
+  border: 1px solid var(--vd-accent-blue);
+  border-radius: var(--vd-radius-control);
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.vd-plain-meta {
+  margin: 0;
+  font-weight: 400;
+  color: var(--vd-ink-secondary);
+}
+
+.vd-ext-detected button {
+  display: block;
+  width: 100%;
+  text-align: start;
+  font: inherit;
+  color: var(--vd-ink-primary);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--vd-border-subtle);
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.vd-ext-popover {
+  width: 320px;
+  background: var(--vd-surface-elevated);
+  border: 1px solid var(--vd-border-subtle);
+  box-shadow: var(--vd-elevation-popover);
+}
+
+.vd-ext-panel {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+}
+
+.vd-ext-options {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.vd-ext-options-nav {
+  padding: 12px 10px;
+  background: var(--vd-surface-sidebar);
+  border-inline-end: 1px solid var(--vd-border-subtle);
+}
+
+.vd-ext-brand-block {
+  padding: 6px 9px 11px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--vd-border-subtle);
+}
+
+.vd-ext-brand {
+  margin: 0;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.vd-ext-brand-sub {
+  margin: 2px 0 0;
+  font-family: var(--vd-font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--vd-ink-muted);
+}
+
+.vd-ext-icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  flex: 0 0 auto;
+}
+
+.vd-ext-options-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: start;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vd-ink-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--vd-radius-control);
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.vd-ext-options-nav button[aria-current="page"],
+.vd-ext-options-nav button:hover {
+  background: var(--vd-surface-selected);
+  color: var(--vd-ink-primary);
+  font-weight: 600;
+}
+
+.vd-bridge-dot {
+  width: 7px;
+  height: 7px;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--vd-ink-muted);
+}
+
+.vd-bridge-dot.is-on {
+  background: var(--vd-accent-blue);
+}
+
+.vd-ext-options-content {
+  padding: 20px 24px 24px;
+}
+
+.vd-ext-options h1,
+.vd-ext-panel h1 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.vd-settings-sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--vd-ink-secondary);
+}
+
+.vd-pref-group {
+  border: 1px solid var(--vd-border-subtle);
+  border-radius: var(--vd-radius-panel);
+  background: var(--vd-surface-canvas);
+  margin-bottom: 16px;
+}
+
+.vd-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--vd-border-subtle);
+}
+
+.vd-pref-row:last-child {
+  border-bottom: 0;
+}
+
+.vd-pref-row > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vd-pref-label {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.vd-pref-desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--vd-ink-secondary);
+}
+
+.vd-seg-control {
+  display: inline-flex;
+  background: var(--vd-surface-track);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.vd-seg-control button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vd-ink-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4.5px;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.vd-seg-control button[aria-pressed="true"] {
+  background: var(--vd-surface-canvas);
+  color: var(--vd-ink-primary);
+  font-weight: 600;
+  border-color: var(--vd-border-subtle);
+}
+
+.mac-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--vd-border-default);
+  border: 1px solid var(--vd-border-strong);
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.mac-switch::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid var(--vd-border-default);
+}
+
+.mac-switch[aria-checked="true"] {
+  background: var(--vd-accent-blue);
+  border-color: var(--vd-accent-blue);
+}
+
+.mac-switch[aria-checked="true"]::after {
+  transform: translateX(16px);
+}
+
+.vd-ext-options .vd-dropdown-plain {
+  min-width: 215px;
+  border: 1px solid var(--vd-border-default);
+  border-radius: var(--vd-radius-control);
+}
+
+.vd-ext-options .vd-dropdown-plain .vd-dropdown-trigger {
+  min-height: 32px;
+}
+
+.vd-term-mark {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--vd-ink-primary);
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
