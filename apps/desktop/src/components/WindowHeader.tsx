@@ -16,7 +16,7 @@ export function WindowHeader({
   onBackHome,
 }: WindowHeaderProps) {
   const { t } = useI18n();
-  const title = isSettings ? `${t("navSettings")} — vedict` : t("windowTitle");
+  const title = isSettings ? `${t("navSettings")} — VeDict` : t("windowTitle");
 
   return (
     <header
