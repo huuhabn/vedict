@@ -1,6 +1,19 @@
 export type CachedHit = {
-  term: { id: string; headword: string; sourceLang: string; domain: string };
-  translation: { termId: string; targetLang: string; meaning: string; definition: string };
+  term: {
+    id: string;
+    headword: string;
+    sourceLang: string;
+    domain: string;
+    ipa?: string;
+    standard?: string;
+  };
+  translation: {
+    termId: string;
+    targetLang: string;
+    meaning: string;
+    definition: string;
+    example?: string;
+  };
   rank: number;
 };
 
@@ -8,11 +21,52 @@ const DB_NAME = "vedict-ext-cache";
 const STORE = "hits";
 
 const SEED: CachedHit[] = [
-  seed("tech-idempotent", "idempotent", "tech", "Tính lũy đẳng", "Thao tác lặp lại nhiều lần vẫn cho cùng một trạng thái kết quả."),
-  seed("tech-latency", "latency", "tech", "Độ trễ", "Khoảng thời gian từ lúc gửi yêu cầu đến lúc nhận phản hồi."),
-  seed("medical-anaphylaxis", "anaphylaxis", "medical", "Sốc phản vệ", "Phản ứng dị ứng toàn thân cấp tính."),
-  seed("legal-force-majeure", "force majeure", "legal", "Bất khả kháng", "Sự kiện ngoài tầm kiểm soát khiến một bên không thể thực hiện nghĩa vụ."),
-  seed("finance-amortization", "amortization", "finance", "Khấu hao / phân bổ dần", "Phân bổ chi phí tài sản hoặc khoản vay theo từng kỳ."),
+  seed(
+    "tech-idempotent",
+    "idempotent",
+    "tech",
+    "Tính lũy đẳng",
+    "Thao tác lặp lại nhiều lần vẫn cho cùng một trạng thái kết quả.",
+    "/ˌaɪ.dəmˈpoʊ.tənt/",
+    "RFC 9110 §9.2.2",
+    "PUT /orders/42 is idempotent across retries.",
+  ),
+  seed(
+    "tech-latency",
+    "latency",
+    "tech",
+    "Độ trễ",
+    "Khoảng thời gian từ lúc gửi yêu cầu đến lúc nhận phản hồi.",
+    "/ˈleɪ.tən.si/",
+    "ISO/IEC 25010",
+  ),
+  seed(
+    "medical-anaphylaxis",
+    "anaphylaxis",
+    "medical",
+    "Sốc phản vệ",
+    "Phản ứng dị ứng toàn thân cấp tính.",
+    "/ˌæn.ə.fɪˈlæk.sɪs/",
+    "ICD-11 4A84",
+  ),
+  seed(
+    "legal-force-majeure",
+    "force majeure",
+    "legal",
+    "Bất khả kháng",
+    "Sự kiện ngoài tầm kiểm soát khiến một bên không thể thực hiện nghĩa vụ.",
+    "/ˌfɔːrs mæˈʒɜːr/",
+    "ICC Clause 2020",
+  ),
+  seed(
+    "finance-amortization",
+    "amortization",
+    "finance",
+    "Khấu hao / phân bổ dần",
+    "Phân bổ chi phí tài sản hoặc khoản vay theo từng kỳ.",
+    "/ˌæm.ər.təˈzeɪ.ʃən/",
+    "IFRS / IAS 38",
+  ),
 ];
 
 function seed(
@@ -21,10 +75,13 @@ function seed(
   domain: string,
   meaning: string,
   definition: string,
+  ipa?: string,
+  standard?: string,
+  example?: string,
 ): CachedHit {
   return {
-    term: { id, headword, sourceLang: "en", domain },
-    translation: { termId: id, targetLang: "vi", meaning, definition },
+    term: { id, headword, sourceLang: "en", domain, ipa, standard },
+    translation: { termId: id, targetLang: "vi", meaning, definition, example },
     rank: 0,
   };
 }

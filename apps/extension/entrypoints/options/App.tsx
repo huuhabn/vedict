@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { I18nProvider, SearchableDropdown, UI_LANGUAGES, useI18n } from "@vedict/ui";
 import { cacheCount, clearCache } from "../../lib/cache";
-import { pingBridge } from "../../lib/bridge";
+import { fetchScope, pingBridge, type BridgeScope } from "../../lib/bridge";
 import { domainOptionList, languageOptions } from "../../lib/labels";
 import {
   applyExtAppearance,
@@ -81,16 +81,19 @@ function OptionsBody({
   const { t } = useI18n();
   const [pane, setPane] = useState<Pane>("general");
   const [bridgeOn, setBridgeOn] = useState(false);
+  const [bridgeScope, setBridgeScope] = useState<BridgeScope | null>(null);
   const [bridgeStatus, setBridgeStatus] = useState(t("bridgeUnchecked"));
   const [cacheInfo, setCacheInfo] = useState(t("cacheReading"));
   const [blockInput, setBlockInput] = useState("");
   const [exportJson, setExportJson] = useState("");
 
   useEffect(() => {
-    void loadExtSettings().then((loaded) => {
+    void (async () => {
+      const [loaded, scope] = await Promise.all([loadExtSettings(), fetchScope()]);
+      setBridgeScope(scope);
       setSettings(loaded);
-      applyExtAppearance(loaded);
-    });
+      applyExtAppearance(loaded, scope);
+    })();
     void cacheCount().then((count) => setCacheInfo(t("cacheStored", { count })));
     void pingBridge().then((result) => setBridgeOn(result.ok));
   }, [setSettings, t]);
@@ -98,7 +101,7 @@ function OptionsBody({
   async function persist(next: ExtSettings) {
     const saved = await saveExtSettings(next);
     setSettings(saved);
-    applyExtAppearance(saved);
+    applyExtAppearance(saved, bridgeScope);
   }
 
   const panes = [

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useI18n } from "@vedict/ui";
 import { importVdict, listPacks, runningInTauri, setPackEnabled, type PackRecord } from "../lib/api";
@@ -7,6 +7,8 @@ export function LibraryScreen() {
   const { t } = useI18n();
   const [packs, setPacks] = useState<PackRecord[]>([]);
   const [filter, setFilter] = useState("");
+  const [importingInline, setImportingInline] = useState(false);
+  const [packName, setPackName] = useState("");
 
   async function reload() {
     setPacks(await listPacks());
@@ -28,11 +30,19 @@ export function LibraryScreen() {
       }
       return;
     }
-    const name = window.prompt(t("packMockPrompt"));
-    if (name) {
-      await importVdict(name);
-      await reload();
+    setImportingInline(true);
+  }
+
+  async function submitInlineImport(event: FormEvent) {
+    event.preventDefault();
+    const trimmed = packName.trim();
+    if (!trimmed) {
+      return;
     }
+    await importVdict(trimmed);
+    setPackName("");
+    setImportingInline(false);
+    await reload();
   }
 
   const visible = packs.filter((pack) =>
@@ -50,6 +60,30 @@ export function LibraryScreen() {
           {t("uploadPack")}
         </button>
       </header>
+      {importingInline ? (
+        <form className="vd-inline-import" onSubmit={(event) => void submitInlineImport(event)}>
+          <input
+            className="vd-search-input"
+            autoFocus
+            value={packName}
+            placeholder={t("packMockPrompt")}
+            onChange={(event) => setPackName(event.target.value)}
+          />
+          <button type="submit" className="vd-primary-btn">
+            {t("uploadPack")}
+          </button>
+          <button
+            type="button"
+            className="vd-text-btn"
+            onClick={() => {
+              setImportingInline(false);
+              setPackName("");
+            }}
+          >
+            {t("cancel")}
+          </button>
+        </form>
+      ) : null}
       <input
         className="vd-search-input"
         value={filter}

@@ -7,12 +7,15 @@ export type SearchHit = {
     headword: string;
     sourceLang: string;
     domain: string;
+    ipa?: string;
+    standard?: string;
   };
   translation: {
     termId: string;
     targetLang: string;
     meaning: string;
     definition: string;
+    example?: string;
   };
   rank: number;
 };
@@ -130,16 +133,16 @@ export const DEFAULT_SETTINGS: AppSettings = {
 };
 
 const MOCK_HITS: SearchHit[] = [
-  mock("tech-idempotent", "idempotent", "tech", "vi", "Tính lũy đẳng", "Thao tác lặp lại nhiều lần vẫn cho cùng một trạng thái kết quả."),
-  mock("tech-latency", "latency", "tech", "vi", "Độ trễ", "Khoảng thời gian từ lúc gửi yêu cầu đến lúc nhận phản hồi."),
-  mock("medical-anaphylaxis", "anaphylaxis", "medical", "vi", "Sốc phản vệ", "Phản ứng dị ứng toàn thân cấp tính, có thể đe dọa tính mạng."),
-  mock("medical-arrhythmia", "arrhythmia", "medical", "vi", "Rối loạn nhịp tim", "Nhịp tim bất thường về tần số hoặc tính đều đặn."),
-  mock("legal-force-majeure", "force majeure", "legal", "vi", "Bất khả kháng", "Sự kiện ngoài tầm kiểm soát khiến một bên không thể thực hiện nghĩa vụ."),
-  mock("legal-habeas-corpus", "habeas corpus", "legal", "vi", "Lệnh bảo thân", "Biện pháp tố tụng yêu cầu đưa người bị tạm giữ ra trước tòa."),
-  mock("finance-amortization", "amortization", "finance", "vi", "Khấu hao / phân bổ dần", "Phân bổ chi phí tài sản hoặc khoản vay theo từng kỳ."),
-  mock("finance-liquidity", "liquidity", "finance", "vi", "Tính thanh khoản", "Khả năng chuyển tài sản thành tiền mà không làm giảm mạnh giá trị."),
-  mock("eng-tensile-strength", "tensile strength", "engineering", "vi", "Độ bền kéo", "Ứng suất kéo tối đa mà vật liệu chịu được trước khi đứt."),
-  mock("eng-torque", "torque", "engineering", "vi", "Mô-men xoắn", "Đại lượng đo xu hướng làm quay một vật quanh trục."),
+  mock("tech-idempotent", "idempotent", "tech", "vi", "Tính lũy đẳng", "Thao tác lặp lại nhiều lần vẫn cho cùng một trạng thái kết quả.", "/ˌaɪ.dəmˈpoʊ.tənt/", "RFC 9110 §9.2.2", "PUT /orders/42 is idempotent across retries."),
+  mock("tech-latency", "latency", "tech", "vi", "Độ trễ", "Khoảng thời gian từ lúc gửi yêu cầu đến lúc nhận phản hồi.", "/ˈleɪ.tən.si/", "ISO/IEC 25010"),
+  mock("medical-anaphylaxis", "anaphylaxis", "medical", "vi", "Sốc phản vệ", "Phản ứng dị ứng toàn thân cấp tính, có thể đe dọa tính mạng.", "/ˌæn.ə.fɪˈlæk.sɪs/", "ICD-11 4A84"),
+  mock("medical-arrhythmia", "arrhythmia", "medical", "vi", "Rối loạn nhịp tim", "Nhịp tim bất thường về tần số hoặc tính đều đặn.", "/əˈrɪð.mi.ə/", "ICD-11 BC81"),
+  mock("legal-force-majeure", "force majeure", "legal", "vi", "Bất khả kháng", "Sự kiện ngoài tầm kiểm soát khiến một bên không thể thực hiện nghĩa vụ.", "/ˌfɔːrs mæˈʒɜːr/", "ICC Clause 2020"),
+  mock("legal-habeas-corpus", "habeas corpus", "legal", "vi", "Lệnh bảo thân", "Biện pháp tố tụng yêu cầu đưa người bị tạm giữ ra trước tòa.", "/ˌheɪ.bi.əs ˈkɔːr.pəs/", "Common Law"),
+  mock("finance-amortization", "amortization", "finance", "vi", "Khấu hao / phân bổ dần", "Phân bổ chi phí tài sản hoặc khoản vay theo từng kỳ.", "/ˌæm.ər.təˈzeɪ.ʃən/", "IFRS / IAS 38"),
+  mock("finance-liquidity", "liquidity", "finance", "vi", "Tính thanh khoản", "Khả năng chuyển tài sản thành tiền mà không làm giảm mạnh giá trị.", "/lɪˈkwɪd.ə.ti/", "Basel III"),
+  mock("eng-tensile-strength", "tensile strength", "engineering", "vi", "Độ bền kéo", "Ứng suất kéo tối đa mà vật liệu chịu được trước khi đứt.", "/ˈten.saɪl streŋθ/", "ASTM E8"),
+  mock("eng-torque", "torque", "engineering", "vi", "Mô-men xoắn", "Đại lượng đo xu hướng làm quay một vật quanh trục.", "/tɔːrk/", "ISO 80000-4"),
 ];
 
 let mockApiKey = "";
@@ -151,10 +154,13 @@ function mock(
   lang: string,
   meaning: string,
   definition: string,
+  ipa?: string,
+  standard?: string,
+  example?: string,
 ): SearchHit {
   return {
-    term: { id, headword, sourceLang: "en", domain },
-    translation: { termId: id, targetLang: lang, meaning, definition },
+    term: { id, headword, sourceLang: "en", domain, ipa, standard },
+    translation: { termId: id, targetLang: lang, meaning, definition, example },
     rank: 0,
   };
 }

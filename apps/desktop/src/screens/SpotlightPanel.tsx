@@ -47,6 +47,9 @@ export function SpotlightPanel({
         targetLang: hit.translation.targetLang,
         domain: domainLabel(hit.term.domain),
         domainCode: hit.term.domain,
+        ipa: hit.term.ipa,
+        standard: hit.term.standard,
+        example: hit.translation.example,
       }));
       setItems(next);
       setSelectedId((current) =>

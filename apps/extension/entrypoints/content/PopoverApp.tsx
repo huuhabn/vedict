@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { I18nProvider, ScopeBar, SearchableDropdown, TermDetail, useI18n } from "@vedict/ui";
 import { explainTerm, searchTerms, submitContribution } from "../../lib/bridge";
 import { domainLabel, domainOptionList, languageOptions } from "../../lib/labels";
+import { DEFAULT_EXT_SETTINGS, resolveExtAppearance } from "../../lib/settings";
 import { useLookup } from "../../lib/useLookup";
 
 type PopoverAppProps = {
@@ -10,7 +11,7 @@ type PopoverAppProps = {
 };
 
 export function PopoverApp({ word, onClose }: PopoverAppProps) {
-  const lookup = useLookup(word);
+  const lookup = useLookup(word, { applyToDocument: false });
   return (
     <I18nProvider lang={lookup.settings?.uiLanguage}>
       <PopoverBody word={word} onClose={onClose} lookup={lookup} />
@@ -66,8 +67,19 @@ function PopoverBody({
     }
   }
 
+  const activeSettings = lookup.settings ?? DEFAULT_EXT_SETTINGS;
+  const appearance = resolveExtAppearance(activeSettings, lookup.bridgeScope);
+
   return (
-    <div className="vd-ext-popover vd-ui-root">
+    <div
+      className="vd-ext-popover vd-ui-root"
+      data-theme={appearance.theme}
+      data-theme-preset={appearance.themePreset}
+      data-accent={appearance.accent}
+      data-ui-font={appearance.uiFont}
+      data-ui-lang={activeSettings.uiLanguage}
+      dir={activeSettings.uiLanguage === "ar" ? "rtl" : "ltr"}
+    >
       <header className="vd-ext-head">
         <div>
           <div className="vd-ext-brand">vedict</div>

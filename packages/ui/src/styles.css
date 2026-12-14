@@ -7,7 +7,6 @@
 }
 
 .vd-scope-bar,
-.vd-dropdown,
 .vd-term-list,
 .vd-term-detail {
   font-family: var(--vd-font-ui);
@@ -15,6 +14,7 @@
   background: var(--vd-surface-canvas);
   border: 1px solid var(--vd-border-subtle);
   box-shadow: var(--vd-elevation-flat);
+  box-sizing: border-box;
 }
 
 .vd-scope-bar {
@@ -45,7 +45,10 @@
 
 .vd-dropdown {
   position: relative;
-  min-width: 180px;
+  min-width: 160px;
+  font-family: var(--vd-font-ui);
+  color: var(--vd-ink-primary);
+  box-sizing: border-box;
 }
 
 .vd-dropdown-list {
@@ -101,6 +104,8 @@
 .vd-dropdown-trigger,
 .vd-dropdown-search {
   width: 100%;
+  box-sizing: border-box;
+  text-align: start;
   font: inherit;
   font-weight: 400;
   color: var(--vd-ink-primary);
@@ -108,6 +113,7 @@
   border: 1px solid var(--vd-border-default);
   border-radius: var(--vd-radius-control);
   padding: 6px 10px;
+  cursor: pointer;
 }
 
 .vd-dropdown-list {
@@ -199,6 +205,20 @@
   color: var(--vd-ink-secondary);
 }
 
+.vd-term-detail .vd-term-meaning {
+  color: var(--vd-ink-primary);
+  font-weight: 500;
+}
+
+.vd-term-detail .vd-term-example {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vd-border-subtle);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--vd-ink-muted);
+}
+
 .vd-tabs {
   display: flex;
   flex-wrap: nowrap;
@@ -218,6 +238,8 @@
   border-bottom: 2px solid transparent;
   padding: 6px 10px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .vd-tab[aria-selected="true"] {

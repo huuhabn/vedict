@@ -1,0 +1,714 @@
+diff --git a/apps/desktop/src/App.tsx b/apps/desktop/src/App.tsx
+index 3c21da0..af30e3a 100644
+--- a/apps/desktop/src/App.tsx
++++ b/apps/desktop/src/App.tsx
+@@ -93,6 +93,9 @@ function AppShell({
+           targetLang: hit.translation.targetLang,
+           domain: domainLabel(hit.term.domain),
+           domainCode: hit.term.domain,
++          ipa: hit.term.ipa,
++          standard: hit.term.standard,
++          example: hit.translation.example,
+         }));
+         setItems(next);
+         setElapsedMs(result.elapsedMs);
+diff --git a/apps/desktop/src/app.css b/apps/desktop/src/app.css
+index c4b81f8..4a0c63f 100644
+--- a/apps/desktop/src/app.css
++++ b/apps/desktop/src/app.css
+@@ -1,3 +1,7 @@
++*, *::before, *::after {
++  box-sizing: border-box;
++}
++
+ html,
+ body,
+ #root {
+@@ -856,3 +860,37 @@ body,
+   width: 100%;
+   margin: 10px 0;
+ }
++
++.vd-inline-import {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  padding: 10px 12px;
++  border: 1px solid var(--vd-border-default);
++  border-radius: var(--vd-radius-card);
++  background: var(--vd-surface-sidebar);
++}
++
++.vd-inline-import .vd-search-input {
++  flex: 1;
++}
++
++.vd-library {
++  display: flex;
++  flex-direction: column;
++}
++
++.vd-library > .vd-search-input {
++  flex: 0 0 auto;
++}
++
++.vd-pack-list {
++  flex: 1;
++  min-height: 0;
++}
++
++.vd-recent-row > :last-child,
++.vd-index-row > :last-child {
++  white-space: nowrap;
++  flex-shrink: 0;
++}
+diff --git a/apps/desktop/src/lib/api.ts b/apps/desktop/src/lib/api.ts
+index 5c093dd..d3a9783 100644
+--- a/apps/desktop/src/lib/api.ts
++++ b/apps/desktop/src/lib/api.ts
+@@ -7,12 +7,15 @@ export type SearchHit = {
+     headword: string;
+     sourceLang: string;
+     domain: string;
++    ipa?: string;
++    standard?: string;
+   };
+   translation: {
+     termId: string;
+     targetLang: string;
+     meaning: string;
+     definition: string;
++    example?: string;
+   };
+   rank: number;
+ };
+@@ -130,16 +133,16 @@ export const DEFAULT_SETTINGS: AppSettings = {
+ };
+ 
+ const MOCK_HITS: SearchHit[] = [
+-  mock("tech-idempotent", "idempotent", "tech", "vi", "Tính lũy đẳng", "Thao tác lặp lại nhiều lần vẫn cho cùng một trạng thái kết quả."),
+-  mock("tech-latency", "latency", "tech", "vi", "Độ trễ", "Khoảng thời gian từ lúc gửi yêu cầu đến lúc nhận phản hồi."),
+-  mock("medical-anaphylaxis", "anaphylaxis", "medical", "vi", "Sốc phản vệ", "Phản ứng dị ứng toàn thân cấp tính, có thể đe dọa tính mạng."),
+-  mock("medical-arrhythmia", "arrhythmia", "medical", "vi", "Rối loạn nhịp tim", "Nhịp tim bất thường về tần số hoặc tính đều đặn."),
+-  mock("legal-force-majeure", "force majeure", "legal", "vi", "Bất khả kháng", "Sự kiện ngoài tầm kiểm soát khiến một bên không thể thực hiện nghĩa vụ."),
+-  mock("legal-habeas-corpus", "habeas corpus", "legal", "vi", "Lệnh bảo thân", "Biện pháp tố tụng yêu cầu đưa người bị tạm giữ ra trước tòa."),
+-  mock("finance-amortization", "amortization", "finance", "vi", "Khấu hao / phân bổ dần", "Phân bổ chi phí tài sản hoặc khoản vay theo từng kỳ."),
+-  mock("finance-liquidity", "liquidity", "finance", "vi", "Tính thanh khoản", "Khả năng chuyển tài sản thành tiền mà không làm giảm mạnh giá trị."),
+-  mock("eng-tensile-strength", "tensile strength", "engineering", "vi", "Độ bền kéo", "Ứng suất kéo tối đa mà vật liệu chịu được trước khi đứt."),
+-  mock("eng-torque", "torque", "engineering", "vi", "Mô-men xoắn", "Đại lượng đo xu hướng làm quay một vật quanh trục."),
++  mock("tech-idempotent", "idempotent", "tech", "vi", "Tính lũy đẳng", "Thao tác lặp lại nhiều lần vẫn cho cùng một trạng thái kết quả.", "/ˌaɪ.dəmˈpoʊ.tənt/", "RFC 9110 §9.2.2", "PUT /orders/42 is idempotent across retries."),
++  mock("tech-latency", "latency", "tech", "vi", "Độ trễ", "Khoảng thời gian từ lúc gửi yêu cầu đến lúc nhận phản hồi.", "/ˈleɪ.tən.si/", "ISO/IEC 25010"),
++  mock("medical-anaphylaxis", "anaphylaxis", "medical", "vi", "Sốc phản vệ", "Phản ứng dị ứng toàn thân cấp tính, có thể đe dọa tính mạng.", "/ˌæn.ə.fɪˈlæk.sɪs/", "ICD-11 4A84"),
++  mock("medical-arrhythmia", "arrhythmia", "medical", "vi", "Rối loạn nhịp tim", "Nhịp tim bất thường về tần số hoặc tính đều đặn.", "/əˈrɪð.mi.ə/", "ICD-11 BC81"),
++  mock("legal-force-majeure", "force majeure", "legal", "vi", "Bất khả kháng", "Sự kiện ngoài tầm kiểm soát khiến một bên không thể thực hiện nghĩa vụ.", "/ˌfɔːrs mæˈʒɜːr/", "ICC Clause 2020"),
++  mock("legal-habeas-corpus", "habeas corpus", "legal", "vi", "Lệnh bảo thân", "Biện pháp tố tụng yêu cầu đưa người bị tạm giữ ra trước tòa.", "/ˌheɪ.bi.əs ˈkɔːr.pəs/", "Common Law"),
++  mock("finance-amortization", "amortization", "finance", "vi", "Khấu hao / phân bổ dần", "Phân bổ chi phí tài sản hoặc khoản vay theo từng kỳ.", "/ˌæm.ər.təˈzeɪ.ʃən/", "IFRS / IAS 38"),
++  mock("finance-liquidity", "liquidity", "finance", "vi", "Tính thanh khoản", "Khả năng chuyển tài sản thành tiền mà không làm giảm mạnh giá trị.", "/lɪˈkwɪd.ə.ti/", "Basel III"),
++  mock("eng-tensile-strength", "tensile strength", "engineering", "vi", "Độ bền kéo", "Ứng suất kéo tối đa mà vật liệu chịu được trước khi đứt.", "/ˈten.saɪl streŋθ/", "ASTM E8"),
++  mock("eng-torque", "torque", "engineering", "vi", "Mô-men xoắn", "Đại lượng đo xu hướng làm quay một vật quanh trục.", "/tɔːrk/", "ISO 80000-4"),
+ ];
+ 
+ let mockApiKey = "";
+@@ -151,10 +154,13 @@ function mock(
+   lang: string,
+   meaning: string,
+   definition: string,
++  ipa?: string,
++  standard?: string,
++  example?: string,
+ ): SearchHit {
+   return {
+-    term: { id, headword, sourceLang: "en", domain },
+-    translation: { termId: id, targetLang: lang, meaning, definition },
++    term: { id, headword, sourceLang: "en", domain, ipa, standard },
++    translation: { termId: id, targetLang: lang, meaning, definition, example },
+     rank: 0,
+   };
+ }
+diff --git a/apps/desktop/src/screens/HomeScreen.tsx b/apps/desktop/src/screens/HomeScreen.tsx
+index b274313..1f250de 100644
+--- a/apps/desktop/src/screens/HomeScreen.tsx
++++ b/apps/desktop/src/screens/HomeScreen.tsx
+@@ -1,5 +1,5 @@
+ import { SearchableDropdown, useI18n, type TermListItem } from "@vedict/ui";
+-import { domainOptionList, languageOptions } from "../lib/labels";
++import { domainLabel, domainOptionList, languageOptions } from "../lib/labels";
+ import type { IndexStats } from "../lib/api";
+ 
+ type HomeScreenProps = {
+@@ -243,13 +243,7 @@ export function HomeScreen({
+                     <span className="vd-recent-word">{title}</span>
+                     <span className="vd-recent-sub">{t(key)}</span>
+                   </span>
+-                  <span className="vd-recent-meta">
+-                    {domainCode === "tech"
+-                      ? t("railTech").split(" ")[0]
+-                      : domainCode === "finance"
+-                        ? t("railFinance").split(" ")[0]
+-                        : t("railLegal").split(" ")[0]}
+-                  </span>
++                  <span className="vd-recent-meta">{domainLabel(domainCode)}</span>
+                 </button>
+               ))}
+             </section>
+diff --git a/apps/desktop/src/screens/LibraryScreen.tsx b/apps/desktop/src/screens/LibraryScreen.tsx
+index be5638d..4145c92 100644
+--- a/apps/desktop/src/screens/LibraryScreen.tsx
++++ b/apps/desktop/src/screens/LibraryScreen.tsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useState } from "react";
++import { useEffect, useState, type FormEvent } from "react";
+ import { open } from "@tauri-apps/plugin-dialog";
+ import { useI18n } from "@vedict/ui";
+ import { importVdict, listPacks, runningInTauri, setPackEnabled, type PackRecord } from "../lib/api";
+@@ -7,6 +7,8 @@ export function LibraryScreen() {
+   const { t } = useI18n();
+   const [packs, setPacks] = useState<PackRecord[]>([]);
+   const [filter, setFilter] = useState("");
++  const [importingInline, setImportingInline] = useState(false);
++  const [packName, setPackName] = useState("");
+ 
+   async function reload() {
+     setPacks(await listPacks());
+@@ -28,11 +30,19 @@ export function LibraryScreen() {
+       }
+       return;
+     }
+-    const name = window.prompt(t("packMockPrompt"));
+-    if (name) {
+-      await importVdict(name);
+-      await reload();
++    setImportingInline(true);
++  }
++
++  async function submitInlineImport(event: FormEvent) {
++    event.preventDefault();
++    const trimmed = packName.trim();
++    if (!trimmed) {
++      return;
+     }
++    await importVdict(trimmed);
++    setPackName("");
++    setImportingInline(false);
++    await reload();
+   }
+ 
+   const visible = packs.filter((pack) =>
+@@ -50,6 +60,30 @@ export function LibraryScreen() {
+           {t("uploadPack")}
+         </button>
+       </header>
++      {importingInline ? (
++        <form className="vd-inline-import" onSubmit={(event) => void submitInlineImport(event)}>
++          <input
++            className="vd-search-input"
++            autoFocus
++            value={packName}
++            placeholder={t("packMockPrompt")}
++            onChange={(event) => setPackName(event.target.value)}
++          />
++          <button type="submit" className="vd-primary-btn">
++            {t("uploadPack")}
++          </button>
++          <button
++            type="button"
++            className="vd-text-btn"
++            onClick={() => {
++              setImportingInline(false);
++              setPackName("");
++            }}
++          >
++            {t("cancel")}
++          </button>
++        </form>
++      ) : null}
+       <input
+         className="vd-search-input"
+         value={filter}
+diff --git a/apps/desktop/src/screens/SpotlightPanel.tsx b/apps/desktop/src/screens/SpotlightPanel.tsx
+index 47ba385..4272417 100644
+--- a/apps/desktop/src/screens/SpotlightPanel.tsx
++++ b/apps/desktop/src/screens/SpotlightPanel.tsx
+@@ -47,6 +47,9 @@ export function SpotlightPanel({
+         targetLang: hit.translation.targetLang,
+         domain: domainLabel(hit.term.domain),
+         domainCode: hit.term.domain,
++        ipa: hit.term.ipa,
++        standard: hit.term.standard,
++        example: hit.translation.example,
+       }));
+       setItems(next);
+       setSelectedId((current) =>
+diff --git a/apps/extension/entrypoints/content/PopoverApp.tsx b/apps/extension/entrypoints/content/PopoverApp.tsx
+index 7793652..70e1bbb 100644
+--- a/apps/extension/entrypoints/content/PopoverApp.tsx
++++ b/apps/extension/entrypoints/content/PopoverApp.tsx
+@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
+ import { I18nProvider, ScopeBar, SearchableDropdown, TermDetail, useI18n } from "@vedict/ui";
+ import { explainTerm, searchTerms, submitContribution } from "../../lib/bridge";
+ import { domainLabel, domainOptionList, languageOptions } from "../../lib/labels";
++import { DEFAULT_EXT_SETTINGS, resolveExtAppearance } from "../../lib/settings";
+ import { useLookup } from "../../lib/useLookup";
+ 
+ type PopoverAppProps = {
+@@ -10,7 +11,7 @@ type PopoverAppProps = {
+ };
+ 
+ export function PopoverApp({ word, onClose }: PopoverAppProps) {
+-  const lookup = useLookup(word);
++  const lookup = useLookup(word, { applyToDocument: false });
+   return (
+     <I18nProvider lang={lookup.settings?.uiLanguage}>
+       <PopoverBody word={word} onClose={onClose} lookup={lookup} />
+@@ -66,8 +67,19 @@ function PopoverBody({
+     }
+   }
+ 
++  const activeSettings = lookup.settings ?? DEFAULT_EXT_SETTINGS;
++  const appearance = resolveExtAppearance(activeSettings, lookup.bridgeScope);
++
+   return (
+-    <div className="vd-ext-popover vd-ui-root">
++    <div
++      className="vd-ext-popover vd-ui-root"
++      data-theme={appearance.theme}
++      data-theme-preset={appearance.themePreset}
++      data-accent={appearance.accent}
++      data-ui-font={appearance.uiFont}
++      data-ui-lang={activeSettings.uiLanguage}
++      dir={activeSettings.uiLanguage === "ar" ? "rtl" : "ltr"}
++    >
+       <header className="vd-ext-head">
+         <div>
+           <div className="vd-ext-brand">vedict</div>
+diff --git a/apps/extension/entrypoints/options/App.tsx b/apps/extension/entrypoints/options/App.tsx
+index ed471ae..5029aec 100644
+--- a/apps/extension/entrypoints/options/App.tsx
++++ b/apps/extension/entrypoints/options/App.tsx
+@@ -1,7 +1,7 @@
+ import { useEffect, useState, type ReactNode } from "react";
+ import { I18nProvider, SearchableDropdown, UI_LANGUAGES, useI18n } from "@vedict/ui";
+ import { cacheCount, clearCache } from "../../lib/cache";
+-import { pingBridge } from "../../lib/bridge";
++import { fetchScope, pingBridge, type BridgeScope } from "../../lib/bridge";
+ import { domainOptionList, languageOptions } from "../../lib/labels";
+ import {
+   applyExtAppearance,
+@@ -81,16 +81,19 @@ function OptionsBody({
+   const { t } = useI18n();
+   const [pane, setPane] = useState<Pane>("general");
+   const [bridgeOn, setBridgeOn] = useState(false);
++  const [bridgeScope, setBridgeScope] = useState<BridgeScope | null>(null);
+   const [bridgeStatus, setBridgeStatus] = useState(t("bridgeUnchecked"));
+   const [cacheInfo, setCacheInfo] = useState(t("cacheReading"));
+   const [blockInput, setBlockInput] = useState("");
+   const [exportJson, setExportJson] = useState("");
+ 
+   useEffect(() => {
+-    void loadExtSettings().then((loaded) => {
++    void (async () => {
++      const [loaded, scope] = await Promise.all([loadExtSettings(), fetchScope()]);
++      setBridgeScope(scope);
+       setSettings(loaded);
+-      applyExtAppearance(loaded);
+-    });
++      applyExtAppearance(loaded, scope);
++    })();
+     void cacheCount().then((count) => setCacheInfo(t("cacheStored", { count })));
+     void pingBridge().then((result) => setBridgeOn(result.ok));
+   }, [setSettings, t]);
+@@ -98,7 +101,7 @@ function OptionsBody({
+   async function persist(next: ExtSettings) {
+     const saved = await saveExtSettings(next);
+     setSettings(saved);
+-    applyExtAppearance(saved);
++    applyExtAppearance(saved, bridgeScope);
+   }
+ 
+   const panes = [
+diff --git a/apps/extension/lib/cache.ts b/apps/extension/lib/cache.ts
+index e0e0592..66bfdc2 100644
+--- a/apps/extension/lib/cache.ts
++++ b/apps/extension/lib/cache.ts
+@@ -1,6 +1,19 @@
+ export type CachedHit = {
+-  term: { id: string; headword: string; sourceLang: string; domain: string };
+-  translation: { termId: string; targetLang: string; meaning: string; definition: string };
++  term: {
++    id: string;
++    headword: string;
++    sourceLang: string;
++    domain: string;
++    ipa?: string;
++    standard?: string;
++  };
++  translation: {
++    termId: string;
++    targetLang: string;
++    meaning: string;
++    definition: string;
++    example?: string;
++  };
+   rank: number;
+ };
+ 
+@@ -8,11 +21,52 @@ const DB_NAME = "vedict-ext-cache";
+ const STORE = "hits";
+ 
+ const SEED: CachedHit[] = [
+-  seed("tech-idempotent", "idempotent", "tech", "Tính lũy đẳng", "Thao tác lặp lại nhiều lần vẫn cho cùng một trạng thái kết quả."),
+-  seed("tech-latency", "latency", "tech", "Độ trễ", "Khoảng thời gian từ lúc gửi yêu cầu đến lúc nhận phản hồi."),
+-  seed("medical-anaphylaxis", "anaphylaxis", "medical", "Sốc phản vệ", "Phản ứng dị ứng toàn thân cấp tính."),
+-  seed("legal-force-majeure", "force majeure", "legal", "Bất khả kháng", "Sự kiện ngoài tầm kiểm soát khiến một bên không thể thực hiện nghĩa vụ."),
+-  seed("finance-amortization", "amortization", "finance", "Khấu hao / phân bổ dần", "Phân bổ chi phí tài sản hoặc khoản vay theo từng kỳ."),
++  seed(
++    "tech-idempotent",
++    "idempotent",
++    "tech",
++    "Tính lũy đẳng",
++    "Thao tác lặp lại nhiều lần vẫn cho cùng một trạng thái kết quả.",
++    "/ˌaɪ.dəmˈpoʊ.tənt/",
++    "RFC 9110 §9.2.2",
++    "PUT /orders/42 is idempotent across retries.",
++  ),
++  seed(
++    "tech-latency",
++    "latency",
++    "tech",
++    "Độ trễ",
++    "Khoảng thời gian từ lúc gửi yêu cầu đến lúc nhận phản hồi.",
++    "/ˈleɪ.tən.si/",
++    "ISO/IEC 25010",
++  ),
++  seed(
++    "medical-anaphylaxis",
++    "anaphylaxis",
++    "medical",
++    "Sốc phản vệ",
++    "Phản ứng dị ứng toàn thân cấp tính.",
++    "/ˌæn.ə.fɪˈlæk.sɪs/",
++    "ICD-11 4A84",
++  ),
++  seed(
++    "legal-force-majeure",
++    "force majeure",
++    "legal",
++    "Bất khả kháng",
++    "Sự kiện ngoài tầm kiểm soát khiến một bên không thể thực hiện nghĩa vụ.",
++    "/ˌfɔːrs mæˈʒɜːr/",
++    "ICC Clause 2020",
++  ),
++  seed(
++    "finance-amortization",
++    "amortization",
++    "finance",
++    "Khấu hao / phân bổ dần",
++    "Phân bổ chi phí tài sản hoặc khoản vay theo từng kỳ.",
++    "/ˌæm.ər.təˈzeɪ.ʃən/",
++    "IFRS / IAS 38",
++  ),
+ ];
+ 
+ function seed(
+@@ -21,10 +75,13 @@ function seed(
+   domain: string,
+   meaning: string,
+   definition: string,
++  ipa?: string,
++  standard?: string,
++  example?: string,
+ ): CachedHit {
+   return {
+-    term: { id, headword, sourceLang: "en", domain },
+-    translation: { termId: id, targetLang: "vi", meaning, definition },
++    term: { id, headword, sourceLang: "en", domain, ipa, standard },
++    translation: { termId: id, targetLang: "vi", meaning, definition, example },
+     rank: 0,
+   };
+ }
+diff --git a/apps/extension/lib/settings.ts b/apps/extension/lib/settings.ts
+index cbcce5e..2665376 100644
+--- a/apps/extension/lib/settings.ts
++++ b/apps/extension/lib/settings.ts
+@@ -18,6 +18,20 @@ export type ExtSettings = {
+   permMode: "activeTab" | "allDocs";
+ };
+ 
++export type DesktopAppearance = {
++  themeMode?: string;
++  themePreset?: string;
++  accent?: string;
++  uiFont?: string;
++};
++
++export type ResolvedExtAppearance = {
++  theme: "light" | "dark";
++  themePreset: string;
++  accent?: string;
++  uiFont: string;
++};
++
+ export const DEFAULT_EXT_SETTINGS: ExtSettings = {
+   themeMode: "sync",
+   uiLanguage: "vi",
+@@ -40,6 +54,14 @@ function hasChromeStorage(): boolean {
+   return typeof chrome !== "undefined" && Boolean(chrome.storage?.local);
+ }
+ 
++function systemPrefersDark(): boolean {
++  return (
++    typeof window !== "undefined" &&
++    typeof window.matchMedia === "function" &&
++    window.matchMedia("(prefers-color-scheme: dark)").matches
++  );
++}
++
+ export async function loadExtSettings(): Promise<ExtSettings> {
+   if (hasChromeStorage()) {
+     const stored = await chrome.storage.local.get("vedict.ext.settings");
+@@ -58,14 +80,48 @@ export async function saveExtSettings(settings: ExtSettings): Promise<ExtSetting
+   return settings;
+ }
+ 
+-export function applyExtAppearance(settings: ExtSettings, desktopTheme?: string): void {
+-  const theme =
+-    settings.themeMode === "sync"
+-      ? desktopTheme === "dark"
+-        ? "dark"
+-        : "light"
+-      : settings.themeMode;
+-  document.documentElement.dataset.theme = theme;
+-  document.documentElement.dataset.uiFont = "open-sans";
+-  applyUiLocale(settings.uiLanguage);
++export function resolveExtAppearance(
++  settings: ExtSettings,
++  desktop?: DesktopAppearance | string | null,
++): ResolvedExtAppearance {
++  const scope: DesktopAppearance =
++    typeof desktop === "string" ? { themeMode: desktop } : (desktop ?? {});
++
++  let theme: "light" | "dark";
++  if (settings.themeMode === "sync") {
++    if (scope.themeMode === "dark") {
++      theme = "dark";
++    } else if (scope.themeMode === "light") {
++      theme = "light";
++    } else {
++      theme = systemPrefersDark() ? "dark" : "light";
++    }
++  } else {
++    theme = settings.themeMode;
++  }
++
++  return {
++    theme,
++    themePreset: scope.themePreset || "macos-classic",
++    accent: scope.accent && scope.accent !== "blue" ? scope.accent : undefined,
++    uiFont: scope.uiFont || "open-sans",
++  };
++}
++
++export function applyExtAppearance(
++  settings: ExtSettings,
++  desktop?: DesktopAppearance | string | null,
++  target: HTMLElement = document.documentElement,
++): ResolvedExtAppearance {
++  const resolved = resolveExtAppearance(settings, desktop);
++  target.dataset.theme = resolved.theme;
++  target.dataset.themePreset = resolved.themePreset;
++  if (resolved.accent) {
++    target.dataset.accent = resolved.accent;
++  } else {
++    delete target.dataset.accent;
++  }
++  target.dataset.uiFont = resolved.uiFont;
++  applyUiLocale(settings.uiLanguage, target);
++  return resolved;
+ }
+diff --git a/apps/extension/lib/useLookup.ts b/apps/extension/lib/useLookup.ts
+index 0e60486..73d6dfb 100644
+--- a/apps/extension/lib/useLookup.ts
++++ b/apps/extension/lib/useLookup.ts
+@@ -1,16 +1,20 @@
+ import { useEffect, useMemo, useState } from "react";
+-import type { TermListItem } from "@vedict/ui";
+-import { fetchScope, searchTerms } from "./bridge";
++import { resolveUiLanguage, type TermListItem } from "@vedict/ui";
++import { fetchScope, searchTerms, type BridgeScope } from "./bridge";
+ import { domainLabel, isScopeOverridden } from "./labels";
+-import { resolveUiLanguage } from "@vedict/ui";
+ import {
+   applyExtAppearance,
+   loadExtSettings,
+   type ExtSettings,
+ } from "./settings";
+ 
+-export function useLookup(initialQuery = "") {
++export function useLookup(
++  initialQuery = "",
++  options?: { applyToDocument?: boolean },
++) {
++  const applyToDocument = options?.applyToDocument ?? true;
+   const [settings, setSettings] = useState<ExtSettings | null>(null);
++  const [bridgeScope, setBridgeScope] = useState<BridgeScope | null>(null);
+   const [query, setQuery] = useState(initialQuery);
+   const [targetLang, setTargetLang] = useState("vi");
+   const [domain, setDomain] = useState("all");
+@@ -29,12 +33,15 @@ export function useLookup(initialQuery = "") {
+           loaded.inheritScope && scope ? scope.defaultTargetLang : loaded.defaultTargetLang,
+         defaultDomain: loaded.inheritScope && scope ? scope.defaultDomain : loaded.defaultDomain,
+       };
++      setBridgeScope(scope);
+       setSettings(next);
+-      applyExtAppearance(next, scope?.themeMode);
++      if (applyToDocument) {
++        applyExtAppearance(next, scope);
++      }
+       setTargetLang(next.defaultTargetLang);
+       setDomain(next.defaultDomain);
+     })();
+-  }, []);
++  }, [applyToDocument]);
+ 
+   useEffect(() => {
+     const handle = window.setTimeout(() => {
+@@ -47,6 +54,9 @@ export function useLookup(initialQuery = "") {
+           targetLang: hit.translation.targetLang,
+           domain: domainLabel(hit.term.domain, resolveUiLanguage(settings?.uiLanguage)),
+           domainCode: hit.term.domain,
++          ipa: hit.term.ipa,
++          standard: hit.term.standard,
++          example: hit.translation.example,
+         }));
+         setItems(next);
+         setElapsedMs(result.elapsedMs);
+@@ -81,6 +91,7 @@ export function useLookup(initialQuery = "") {
+ 
+   return {
+     settings,
++    bridgeScope,
+     query,
+     setQuery,
+     targetLang,
+diff --git a/packages/ui/src/TermDetail.tsx b/packages/ui/src/TermDetail.tsx
+index 923dff3..f75b389 100644
+--- a/packages/ui/src/TermDetail.tsx
++++ b/packages/ui/src/TermDetail.tsx
+@@ -15,14 +15,20 @@ export function TermDetail({ term }: TermDetailProps) {
+     );
+   }
+ 
++  const metaParts = [
++    term.ipa,
++    `EN → ${term.targetLang.toUpperCase()}`,
++    term.domain,
++    term.standard,
++  ].filter(Boolean);
++
+   return (
+     <section className="vd-term-detail">
+       <h2>{term.headword}</h2>
+-      <p className="vd-term-meta">
+-        EN → {term.targetLang.toUpperCase()} · {term.domain}
+-      </p>
+-      <p>{term.meaning}</p>
++      <p className="vd-term-meta">{metaParts.join(" · ")}</p>
++      <p className="vd-term-meaning">{term.meaning}</p>
+       {term.definition ? <p>{term.definition}</p> : null}
++      {term.example ? <p className="vd-term-example">{term.example}</p> : null}
+     </section>
+   );
+ }
+diff --git a/packages/ui/src/TermList.tsx b/packages/ui/src/TermList.tsx
+index 194086a..46bd7d8 100644
+--- a/packages/ui/src/TermList.tsx
++++ b/packages/ui/src/TermList.tsx
+@@ -6,6 +6,9 @@ export type TermListItem = {
+   targetLang: string;
+   domain: string;
+   domainCode?: string;
++  ipa?: string;
++  standard?: string;
++  example?: string;
+ };
+ 
+ export type TermListProps = {
+diff --git a/packages/ui/src/styles.css b/packages/ui/src/styles.css
+index 4a26af5..d5fb2eb 100644
+--- a/packages/ui/src/styles.css
++++ b/packages/ui/src/styles.css
+@@ -7,7 +7,6 @@
+ }
+ 
+ .vd-scope-bar,
+-.vd-dropdown,
+ .vd-term-list,
+ .vd-term-detail {
+   font-family: var(--vd-font-ui);
+@@ -15,6 +14,7 @@
+   background: var(--vd-surface-canvas);
+   border: 1px solid var(--vd-border-subtle);
+   box-shadow: var(--vd-elevation-flat);
++  box-sizing: border-box;
+ }
+ 
+ .vd-scope-bar {
+@@ -45,7 +45,10 @@
+ 
+ .vd-dropdown {
+   position: relative;
+-  min-width: 180px;
++  min-width: 160px;
++  font-family: var(--vd-font-ui);
++  color: var(--vd-ink-primary);
++  box-sizing: border-box;
+ }
+ 
+ .vd-dropdown-list {
+@@ -101,6 +104,8 @@
+ .vd-dropdown-trigger,
+ .vd-dropdown-search {
+   width: 100%;
++  box-sizing: border-box;
++  text-align: start;
+   font: inherit;
+   font-weight: 400;
+   color: var(--vd-ink-primary);
+@@ -108,6 +113,7 @@
+   border: 1px solid var(--vd-border-default);
+   border-radius: var(--vd-radius-control);
+   padding: 6px 10px;
++  cursor: pointer;
+ }
+ 
+ .vd-dropdown-list {
+@@ -199,6 +205,20 @@
+   color: var(--vd-ink-secondary);
+ }
+ 
++.vd-term-detail .vd-term-meaning {
++  color: var(--vd-ink-primary);
++  font-weight: 500;
++}
++
++.vd-term-detail .vd-term-example {
++  margin-top: 8px;
++  padding-top: 10px;
++  border-top: 1px solid var(--vd-border-subtle);
++  font-size: 13px;
++  font-weight: 400;
++  color: var(--vd-ink-muted);
++}
++
+ .vd-tabs {
+   display: flex;
+   flex-wrap: nowrap;
+@@ -218,6 +238,8 @@
+   border-bottom: 2px solid transparent;
+   padding: 6px 10px;
+   cursor: pointer;
++  white-space: nowrap;
++  flex-shrink: 0;
+ }
+ 
+ .vd-tab[aria-selected="true"] {

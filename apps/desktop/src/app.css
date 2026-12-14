@@ -1,3 +1,7 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 html,
 body,
 #root {
@@ -855,4 +859,38 @@ body,
 .vd-prompt {
   width: 100%;
   margin: 10px 0;
+}
+
+.vd-inline-import {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--vd-border-default);
+  border-radius: var(--vd-radius-card);
+  background: var(--vd-surface-sidebar);
+}
+
+.vd-inline-import .vd-search-input {
+  flex: 1;
+}
+
+.vd-library {
+  display: flex;
+  flex-direction: column;
+}
+
+.vd-library > .vd-search-input {
+  flex: 0 0 auto;
+}
+
+.vd-pack-list {
+  flex: 1;
+  min-height: 0;
+}
+
+.vd-recent-row > :last-child,
+.vd-index-row > :last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
 }

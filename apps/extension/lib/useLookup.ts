@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
-import type { TermListItem } from "@vedict/ui";
-import { fetchScope, searchTerms } from "./bridge";
+import { resolveUiLanguage, type TermListItem } from "@vedict/ui";
+import { fetchScope, searchTerms, type BridgeScope } from "./bridge";
 import { domainLabel, isScopeOverridden } from "./labels";
-import { resolveUiLanguage } from "@vedict/ui";
 import {
   applyExtAppearance,
   loadExtSettings,
   type ExtSettings,
 } from "./settings";
 
-export function useLookup(initialQuery = "") {
+export function useLookup(
+  initialQuery = "",
+  options?: { applyToDocument?: boolean },
+) {
+  const applyToDocument = options?.applyToDocument ?? true;
   const [settings, setSettings] = useState<ExtSettings | null>(null);
+  const [bridgeScope, setBridgeScope] = useState<BridgeScope | null>(null);
   const [query, setQuery] = useState(initialQuery);
   const [targetLang, setTargetLang] = useState("vi");
   const [domain, setDomain] = useState("all");
@@ -29,12 +33,15 @@ export function useLookup(initialQuery = "") {
           loaded.inheritScope && scope ? scope.defaultTargetLang : loaded.defaultTargetLang,
         defaultDomain: loaded.inheritScope && scope ? scope.defaultDomain : loaded.defaultDomain,
       };
+      setBridgeScope(scope);
       setSettings(next);
-      applyExtAppearance(next, scope?.themeMode);
+      if (applyToDocument) {
+        applyExtAppearance(next, scope);
+      }
       setTargetLang(next.defaultTargetLang);
       setDomain(next.defaultDomain);
     })();
-  }, []);
+  }, [applyToDocument]);
 
   useEffect(() => {
     const handle = window.setTimeout(() => {
@@ -47,6 +54,9 @@ export function useLookup(initialQuery = "") {
           targetLang: hit.translation.targetLang,
           domain: domainLabel(hit.term.domain, resolveUiLanguage(settings?.uiLanguage)),
           domainCode: hit.term.domain,
+          ipa: hit.term.ipa,
+          standard: hit.term.standard,
+          example: hit.translation.example,
         }));
         setItems(next);
         setElapsedMs(result.elapsedMs);
@@ -81,6 +91,7 @@ export function useLookup(initialQuery = "") {
 
   return {
     settings,
+    bridgeScope,
     query,
     setQuery,
     targetLang,

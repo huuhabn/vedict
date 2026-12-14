@@ -18,6 +18,20 @@ export type ExtSettings = {
   permMode: "activeTab" | "allDocs";
 };
 
+export type DesktopAppearance = {
+  themeMode?: string;
+  themePreset?: string;
+  accent?: string;
+  uiFont?: string;
+};
+
+export type ResolvedExtAppearance = {
+  theme: "light" | "dark";
+  themePreset: string;
+  accent?: string;
+  uiFont: string;
+};
+
 export const DEFAULT_EXT_SETTINGS: ExtSettings = {
   themeMode: "sync",
   uiLanguage: "vi",
@@ -40,6 +54,14 @@ function hasChromeStorage(): boolean {
   return typeof chrome !== "undefined" && Boolean(chrome.storage?.local);
 }
 
+function systemPrefersDark(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+  );
+}
+
 export async function loadExtSettings(): Promise<ExtSettings> {
   if (hasChromeStorage()) {
     const stored = await chrome.storage.local.get("vedict.ext.settings");
@@ -58,14 +80,48 @@ export async function saveExtSettings(settings: ExtSettings): Promise<ExtSetting
   return settings;
 }
 
-export function applyExtAppearance(settings: ExtSettings, desktopTheme?: string): void {
-  const theme =
-    settings.themeMode === "sync"
-      ? desktopTheme === "dark"
-        ? "dark"
-        : "light"
-      : settings.themeMode;
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.dataset.uiFont = "open-sans";
-  applyUiLocale(settings.uiLanguage);
+export function resolveExtAppearance(
+  settings: ExtSettings,
+  desktop?: DesktopAppearance | string | null,
+): ResolvedExtAppearance {
+  const scope: DesktopAppearance =
+    typeof desktop === "string" ? { themeMode: desktop } : (desktop ?? {});
+
+  let theme: "light" | "dark";
+  if (settings.themeMode === "sync") {
+    if (scope.themeMode === "dark") {
+      theme = "dark";
+    } else if (scope.themeMode === "light") {
+      theme = "light";
+    } else {
+      theme = systemPrefersDark() ? "dark" : "light";
+    }
+  } else {
+    theme = settings.themeMode;
+  }
+
+  return {
+    theme,
+    themePreset: scope.themePreset || "macos-classic",
+    accent: scope.accent && scope.accent !== "blue" ? scope.accent : undefined,
+    uiFont: scope.uiFont || "open-sans",
+  };
+}
+
+export function applyExtAppearance(
+  settings: ExtSettings,
+  desktop?: DesktopAppearance | string | null,
+  target: HTMLElement = document.documentElement,
+): ResolvedExtAppearance {
+  const resolved = resolveExtAppearance(settings, desktop);
+  target.dataset.theme = resolved.theme;
+  target.dataset.themePreset = resolved.themePreset;
+  if (resolved.accent) {
+    target.dataset.accent = resolved.accent;
+  } else {
+    delete target.dataset.accent;
+  }
+  target.dataset.uiFont = resolved.uiFont;
+  applyUiLocale(settings.uiLanguage, target);
+  return resolved;
 }

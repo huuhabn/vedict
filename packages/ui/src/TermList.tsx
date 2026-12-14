@@ -6,6 +6,9 @@ export type TermListItem = {
   targetLang: string;
   domain: string;
   domainCode?: string;
+  ipa?: string;
+  standard?: string;
+  example?: string;
 };
 
 export type TermListProps = {

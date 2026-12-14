@@ -1,5 +1,5 @@
 import { SearchableDropdown, useI18n, type TermListItem } from "@vedict/ui";
-import { domainOptionList, languageOptions } from "../lib/labels";
+import { domainLabel, domainOptionList, languageOptions } from "../lib/labels";
 import type { IndexStats } from "../lib/api";
 
 type HomeScreenProps = {
@@ -243,13 +243,7 @@ export function HomeScreen({
                     <span className="vd-recent-word">{title}</span>
                     <span className="vd-recent-sub">{t(key)}</span>
                   </span>
-                  <span className="vd-recent-meta">
-                    {domainCode === "tech"
-                      ? t("railTech").split(" ")[0]
-                      : domainCode === "finance"
-                        ? t("railFinance").split(" ")[0]
-                        : t("railLegal").split(" ")[0]}
-                  </span>
+                  <span className="vd-recent-meta">{domainLabel(domainCode)}</span>
                 </button>
               ))}
             </section>

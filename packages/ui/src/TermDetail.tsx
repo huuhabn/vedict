@@ -15,14 +15,20 @@ export function TermDetail({ term }: TermDetailProps) {
     );
   }
 
+  const metaParts = [
+    term.ipa,
+    `EN → ${term.targetLang.toUpperCase()}`,
+    term.domain,
+    term.standard,
+  ].filter(Boolean);
+
   return (
     <section className="vd-term-detail">
       <h2>{term.headword}</h2>
-      <p className="vd-term-meta">
-        EN → {term.targetLang.toUpperCase()} · {term.domain}
-      </p>
-      <p>{term.meaning}</p>
+      <p className="vd-term-meta">{metaParts.join(" · ")}</p>
+      <p className="vd-term-meaning">{term.meaning}</p>
       {term.definition ? <p>{term.definition}</p> : null}
+      {term.example ? <p className="vd-term-example">{term.example}</p> : null}
     </section>
   );
 }
