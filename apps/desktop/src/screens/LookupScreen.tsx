@@ -62,14 +62,30 @@ export function LookupScreen({
 
   return (
     <div className="vd-lookup">
-      <aside className="vd-lookup-master vd-scroll">
-        <input
-          className="vd-search-input"
-          value={query}
-          placeholder={t("lookupPlaceholder")}
-          onChange={(event) => onQuery(event.target.value)}
-        />
-        <div className="vd-lookup-scope">
+      <header className="vd-lookup-toolbar">
+        <div className="vd-lookup-searchbar">
+          <div className="vd-lookup-input-wrap">
+            <svg className="vd-icon vd-lookup-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              className="vd-search-input"
+              value={query}
+              placeholder={t("lookupPlaceholder")}
+              onChange={(event) => onQuery(event.target.value)}
+            />
+            {query ? (
+              <button
+                type="button"
+                className="vd-lookup-clear"
+                aria-label={t("search")}
+                onClick={() => onQuery("")}
+              >
+                ×
+              </button>
+            ) : null}
+          </div>
           <SearchableDropdown
             label={t("language")}
             value={targetLang}
@@ -84,58 +100,74 @@ export function LookupScreen({
           />
         </div>
         <DomainTabs value={domain} tabs={domainOptionList()} onChange={onDomain} />
-        <TermList items={items} selectedId={selected?.id} onSelect={onSelect} />
-        {query.trim() && items.length === 0 ? (
-          <button
-            type="button"
-            className="vd-primary-btn"
-            onClick={() => onContribute({ word: query, source: "not-found" })}
-          >
-            {t("contributeQuery", { query })}
-          </button>
-        ) : null}
-      </aside>
-      <section className="vd-lookup-detail vd-scroll">
-        <TermDetail term={selected} />
-        {selected ? (
-          <button
-            type="button"
-            className="vd-text-btn"
-            onClick={() =>
-              onContribute({
-                word: selected.headword,
-                meaning: selected.meaning,
-                definition: selected.definition,
-                source: "lookup",
-              })
-            }
-          >
-            {t("contributeEdit")}
-          </button>
-        ) : null}
-        <AiExplainCard
-          word={explainWord}
-          targetLang={targetLang as TargetLanguage}
-          domain={explainDomain || "tech"}
-          settings={settings}
-          onOpenSettings={onOpenAiSettings}
-          onContribute={(result: ExplainResult) =>
-            onContribute({
-              word: explainWord,
-              meaning: result.meaning,
-              definition: result.summary,
-              example: result.exampleEn,
-              source: "ai",
-            })
-          }
-        />
-        <footer className="vd-statusbar">
-          <span className="vd-plain-meta">
-            {t("indexReady")} · {t("termsCount", { count: termCount })}
-          </span>
-          <span className="vd-plain-meta">{elapsedMs.toFixed(1)} ms</span>
-        </footer>
-      </section>
+      </header>
+
+      <div className="vd-lookup-body">
+        <aside className="vd-lookup-master">
+          <div className="vd-lookup-list-head">
+            <span className="vd-plain-meta">{t("termsCount", { count: items.length })}</span>
+          </div>
+          <TermList items={items} selectedId={selected?.id} onSelect={onSelect} />
+          {query.trim() && items.length === 0 ? (
+            <div className="vd-lookup-empty">
+              <button
+                type="button"
+                className="vd-primary-btn"
+                onClick={() => onContribute({ word: query, source: "not-found" })}
+              >
+                {t("contributeQuery", { query })}
+              </button>
+            </div>
+          ) : null}
+        </aside>
+
+        <section className="vd-lookup-detail">
+          <div className="vd-lookup-detail-body vd-scroll">
+            <TermDetail term={selected} />
+            {selected ? (
+              <div className="vd-detail-actions">
+                <button
+                  type="button"
+                  className="vd-secondary-btn"
+                  onClick={() =>
+                    onContribute({
+                      word: selected.headword,
+                      meaning: selected.meaning,
+                      definition: selected.definition,
+                      source: "lookup",
+                    })
+                  }
+                >
+                  {t("contributeEdit")}
+                </button>
+              </div>
+            ) : null}
+            <AiExplainCard
+              word={explainWord}
+              targetLang={targetLang as TargetLanguage}
+              domain={explainDomain || "tech"}
+              standard={selected?.standard}
+              settings={settings}
+              onOpenSettings={onOpenAiSettings}
+              onContribute={(result: ExplainResult) =>
+                onContribute({
+                  word: explainWord,
+                  meaning: result.meaning,
+                  definition: result.summary,
+                  example: result.exampleEn,
+                  source: "ai",
+                })
+              }
+            />
+          </div>
+          <footer className="vd-statusbar">
+            <span className="vd-plain-meta">
+              {t("indexReady")} · {t("termsCount", { count: termCount })}
+            </span>
+            <span className="vd-plain-meta">{elapsedMs.toFixed(1)} ms</span>
+          </footer>
+        </section>
+      </div>
     </div>
   );
 }

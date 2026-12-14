@@ -75,12 +75,14 @@ export function CompareScreen({
           value={left?.id ?? ""}
           options={options}
           onChange={setLeftId}
+          searchable
         />
         <SearchableDropdown
           label={t("compareRight")}
           value={right?.id ?? ""}
           options={options}
           onChange={setRightId}
+          searchable
         />
       </div>
       <div className="vd-compare-split">

@@ -33,6 +33,10 @@ body,
   padding: 8px 12px;
 }
 
+.vd-ext-scope {
+  flex-wrap: wrap;
+}
+
 .vd-ext-head,
 .vd-ext-foot {
   border-bottom: 1px solid var(--vd-border-subtle);
@@ -76,8 +80,18 @@ body,
   padding: 8px 10px;
 }
 
-.vd-ext-btn,
-.vd-text-btn {
+.vd-ext-search:focus,
+.vd-ext-options input:focus,
+.vd-ext-options textarea:focus {
+  outline: none;
+  border-color: var(--vd-focus-border);
+  box-shadow: 0 0 0 3px var(--vd-focus-ring);
+}
+
+.vd-ext-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font: inherit;
   font-weight: 400;
   color: var(--vd-ink-secondary);
@@ -85,17 +99,16 @@ body,
   border: 0;
   padding: 0;
   cursor: pointer;
+  transition: color 120ms ease;
 }
 
-.vd-primary-btn {
-  font: inherit;
-  font-weight: 400;
-  color: var(--vd-surface-canvas);
-  background: var(--vd-accent-blue);
-  border: 1px solid var(--vd-accent-blue);
-  border-radius: var(--vd-radius-control);
-  padding: 6px 10px;
-  cursor: pointer;
+.vd-ext-btn:hover {
+  color: var(--vd-ink-primary);
+}
+
+.vd-ext-shell .vd-primary-btn,
+.vd-ext-popover .vd-primary-btn {
+  padding: 6px 11px;
 }
 
 .vd-plain-meta {
@@ -204,7 +217,7 @@ body,
 }
 
 .vd-bridge-dot.is-on {
-  background: var(--vd-accent-blue);
+  background: var(--vd-btn-primary-bg);
 }
 
 .vd-ext-options-content {
@@ -301,6 +314,7 @@ body,
   flex-shrink: 0;
   cursor: pointer;
   padding: 0;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 
 .mac-switch::after {
@@ -313,15 +327,18 @@ body,
   border-radius: 50%;
   background: #ffffff;
   border: 1px solid var(--vd-border-default);
+  transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease;
 }
 
 .mac-switch[aria-checked="true"] {
-  background: var(--vd-accent-blue);
-  border-color: var(--vd-accent-blue);
+  background: var(--vd-btn-primary-bg);
+  border-color: var(--vd-btn-primary-border);
 }
 
 .mac-switch[aria-checked="true"]::after {
   transform: translateX(16px);
+  background: var(--vd-btn-primary-fg);
+  border-color: transparent;
 }
 
 .vd-ext-options .vd-dropdown-plain {
@@ -342,4 +359,9 @@ body,
   font: inherit;
   color: inherit;
   cursor: pointer;
+}
+
+.vd-pref-row .vd-dropdown-popover {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
 }

@@ -6,7 +6,141 @@
   background: var(--vd-surface-canvas);
 }
 
-.vd-scope-bar,
+/* Canonical Shared Button System (Desktop + Extension) */
+.vd-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--vd-btn-primary-fg);
+  background: var(--vd-btn-primary-bg);
+  border: 1px solid var(--vd-btn-primary-border);
+  border-radius: var(--vd-radius-control);
+  padding: 7px 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.vd-primary-btn:hover:not(:disabled) {
+  background: var(--vd-btn-primary-hover);
+  border-color: var(--vd-btn-primary-hover);
+}
+
+.vd-primary-btn:active:not(:disabled) {
+  background: var(--vd-btn-primary-active);
+  border-color: var(--vd-btn-primary-active);
+}
+
+.vd-primary-btn:focus-visible {
+  outline: 2px solid var(--vd-focus-border);
+  outline-offset: 1px;
+}
+
+.vd-primary-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.vd-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--vd-btn-secondary-fg);
+  background: var(--vd-btn-secondary-bg);
+  border: 1px solid var(--vd-btn-secondary-border);
+  border-radius: var(--vd-radius-control);
+  padding: 7px 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.vd-secondary-btn:hover:not(:disabled) {
+  background: var(--vd-btn-secondary-hover);
+  border-color: var(--vd-border-strong);
+}
+
+.vd-secondary-btn:active:not(:disabled) {
+  background: var(--vd-btn-secondary-active);
+}
+
+.vd-secondary-btn:focus-visible {
+  outline: 2px solid var(--vd-focus-border);
+  outline-offset: 1px;
+}
+
+.vd-secondary-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.vd-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--vd-btn-secondary-fg);
+  background: var(--vd-btn-secondary-bg);
+  border: 1px solid var(--vd-btn-secondary-border);
+  border-radius: var(--vd-radius-control);
+  padding: 5px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.vd-ghost-btn:hover:not(:disabled) {
+  background: var(--vd-btn-secondary-hover);
+  border-color: var(--vd-border-strong);
+}
+
+.vd-ghost-btn:active:not(:disabled) {
+  background: var(--vd-btn-secondary-active);
+}
+
+.vd-ghost-btn:focus-visible {
+  outline: 2px solid var(--vd-focus-border);
+  outline-offset: 1px;
+}
+
+.vd-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--vd-ink-secondary);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.vd-text-btn:hover:not(:disabled) {
+  color: var(--vd-ink-primary);
+}
+
+.vd-text-btn:focus-visible {
+  outline: 2px solid var(--vd-focus-border);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 .vd-term-list,
 .vd-term-detail {
   font-family: var(--vd-font-ui);
@@ -20,8 +154,14 @@
 .vd-scope-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: var(--vd-space-row-y) var(--vd-space-row-x);
+  gap: 10px;
+  font-family: var(--vd-font-ui);
+  font-size: 12.5px;
+  color: var(--vd-ink-secondary);
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  box-sizing: border-box;
 }
 
 .vd-scope-meta {
@@ -51,58 +191,17 @@
   box-sizing: border-box;
 }
 
-.vd-dropdown-list {
-  position: absolute;
-  inset-inline: 0;
-  z-index: 5;
-}
-
 .vd-dropdown-plain {
-  min-width: 168px;
+  min-width: 152px;
   border: 0;
   background: transparent;
 }
 
-.vd-dropdown-plain .vd-dropdown-trigger {
+.vd-dropdown-trigger {
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  width: 100%;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  padding: 0 12px;
-  min-height: 42px;
-}
-
-.vd-combo-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--vd-accent-blue);
-  flex: 0 0 auto;
-}
-
-.vd-dropdown-plain .vd-dropdown-list,
-.vd-dropdown-plain .vd-dropdown-search {
-  position: absolute;
-  inset-inline-start: 0;
-  inset-inline-end: auto;
-  z-index: 4;
-  width: 220px;
-}
-
-.vd-dropdown-plain .vd-dropdown-search {
-  top: calc(100% + 6px);
-  box-shadow: var(--vd-elevation-popover);
-}
-
-.vd-dropdown-plain .vd-dropdown-list {
-  top: calc(100% + 42px);
-}
-
-.vd-dropdown-trigger,
-.vd-dropdown-search {
   width: 100%;
   box-sizing: border-box;
   text-align: start;
@@ -116,28 +215,114 @@
   cursor: pointer;
 }
 
-.vd-dropdown-list {
-  margin: 4px 0 0;
-  padding: 4px 0;
-  list-style: none;
+.vd-dropdown-trigger:hover {
+  border-color: var(--vd-border-strong);
+}
+
+.vd-dropdown-trigger:focus-visible {
+  outline: 2px solid var(--vd-focus-border);
+  outline-offset: 1px;
+}
+
+.vd-dropdown-trigger-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vd-dropdown-prefix {
+  color: var(--vd-ink-muted);
+}
+
+.vd-dropdown-chevron {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: var(--vd-ink-muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vd-dropdown-plain .vd-dropdown-trigger {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 12px;
+  min-height: 42px;
+}
+
+.vd-combo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vd-btn-primary-bg);
+  flex: 0 0 auto;
+}
+
+.vd-dropdown-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-start: 0;
+  width: 100%;
+  min-width: 180px;
+  z-index: 40;
+  padding: 6px;
   background: var(--vd-surface-elevated);
-  border: 1px solid var(--vd-border-subtle);
+  border: 1px solid var(--vd-border-default);
+  border-radius: var(--vd-radius-card);
   box-shadow: var(--vd-elevation-popover);
-  max-height: 220px;
-  overflow: auto;
-  scrollbar-gutter: stable;
+  box-sizing: border-box;
+}
+
+.vd-dropdown-search {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+  text-align: start;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--vd-ink-primary);
+  background: var(--vd-surface-canvas);
+  border: 1px solid var(--vd-border-default);
+  border-radius: var(--vd-radius-control);
+  padding: 6px 9px;
+}
+
+.vd-dropdown-search:focus {
+  outline: none;
+  border-color: var(--vd-focus-border);
+  box-shadow: 0 0 0 3px var(--vd-focus-ring);
+}
+
+.vd-dropdown-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
   scrollbar-width: thin;
 }
 
 .vd-dropdown-option {
   display: block;
   width: 100%;
+  box-sizing: border-box;
   text-align: start;
   font: inherit;
+  font-size: 13px;
   font-weight: 400;
   color: var(--vd-ink-primary);
   background: transparent;
   border: 0;
+  border-radius: var(--vd-radius-control);
   padding: 6px 10px;
   cursor: pointer;
 }
@@ -222,7 +407,7 @@
 .vd-tabs {
   display: flex;
   flex-wrap: nowrap;
-  gap: 0;
+  gap: 2px;
   border-bottom: 1px solid var(--vd-border-subtle);
   overflow: auto;
   scrollbar-gutter: stable;
@@ -231,20 +416,26 @@
 
 .vd-tab {
   font: inherit;
+  font-size: 13px;
   font-weight: 400;
   color: var(--vd-ink-secondary);
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
-  padding: 6px 10px;
+  padding: 7px 12px;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
+.vd-tab:hover {
+  color: var(--vd-ink-primary);
+}
+
 .vd-tab[aria-selected="true"] {
   color: var(--vd-ink-primary);
-  border-bottom-color: var(--vd-ink-primary);
+  font-weight: 500;
+  border-bottom-color: var(--vd-btn-primary-bg);
 }
 
 [data-ui-lang="ar"] {
