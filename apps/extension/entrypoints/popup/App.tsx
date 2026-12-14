@@ -1,14 +1,17 @@
+import { useState } from "react";
 import {
+  Button,
   I18nProvider,
   ScopeBar,
   SearchableDropdown,
+  SearchInput,
+  StatusBar,
   TermDetail,
   TermList,
   useI18n,
 } from "@vedict/ui";
 import { submitContribution } from "../../lib/bridge";
 import { domainLabel, domainOptionList, languageOptions } from "../../lib/labels";
-import { useState } from "react";
 import { useLookup } from "../../lib/useLookup";
 
 export function App() {
@@ -65,16 +68,16 @@ function PopupBody({ lookup }: { lookup: ReturnType<typeof useLookup> }) {
           <div className="vd-ext-brand">vedict</div>
           <p className="vd-plain-meta">{t("extPopup")}</p>
         </div>
-        <button type="button" className="vd-text-btn" onClick={openOptions}>
+        <Button variant="text" onClick={openOptions}>
           {t("extSettings")}
-        </button>
+        </Button>
       </header>
       <div className="vd-ext-body vd-ext-scroll">
-        <input
-          className="vd-ext-search"
+        <SearchInput
           value={lookup.query}
           placeholder={t("extPopupPlaceholder")}
-          onChange={(event) => lookup.setQuery(event.target.value)}
+          clearLabel={t("search")}
+          onChange={lookup.setQuery}
         />
         <SearchableDropdown
           label={t("language")}
@@ -96,9 +99,9 @@ function PopupBody({ lookup }: { lookup: ReturnType<typeof useLookup> }) {
         />
         {lookup.query.trim() && lookup.items.length === 0 ? (
           <>
-            <button type="button" className="vd-primary-btn" onClick={() => void contribute()}>
+            <Button variant="primary" onClick={() => void contribute()}>
               {t("contributeQuery", { query: lookup.query })}
-            </button>
+            </Button>
             {contributeStatus ? <p className="vd-plain-meta">{contributeStatus}</p> : null}
           </>
         ) : (
@@ -123,14 +126,18 @@ function PopupBody({ lookup }: { lookup: ReturnType<typeof useLookup> }) {
           ))}
         </div>
       </div>
-      <footer className="vd-ext-foot">
-        <span className="vd-plain-meta">
-          {lookup.source === "bridge" ? t("syncMac") : t("cacheIdb")} · {lookup.elapsedMs.toFixed(1)} ms
-        </span>
-        <button type="button" className="vd-text-btn" onClick={openSidePanel}>
-          {t("openSidePanel")}
-        </button>
-      </footer>
+      <StatusBar
+        left={
+          <span>
+            {lookup.source === "bridge" ? t("syncMac") : t("cacheIdb")} · {lookup.elapsedMs.toFixed(1)} ms
+          </span>
+        }
+        right={
+          <Button variant="text" onClick={openSidePanel}>
+            {t("openSidePanel")}
+          </Button>
+        }
+      />
     </div>
   );
 }

@@ -1,7 +1,10 @@
 import {
+  Button,
   DomainTabs,
   ScopeBar,
   SearchableDropdown,
+  SearchInput,
+  StatusBar,
   TermDetail,
   TermList,
   useI18n,
@@ -64,28 +67,13 @@ export function LookupScreen({
     <div className="vd-lookup">
       <header className="vd-lookup-toolbar">
         <div className="vd-lookup-searchbar">
-          <div className="vd-lookup-input-wrap">
-            <svg className="vd-icon vd-lookup-search-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              className="vd-search-input"
-              value={query}
-              placeholder={t("lookupPlaceholder")}
-              onChange={(event) => onQuery(event.target.value)}
-            />
-            {query ? (
-              <button
-                type="button"
-                className="vd-lookup-clear"
-                aria-label={t("search")}
-                onClick={() => onQuery("")}
-              >
-                ×
-              </button>
-            ) : null}
-          </div>
+          <SearchInput
+            className="vd-lookup-search-field"
+            value={query}
+            placeholder={t("lookupPlaceholder")}
+            clearLabel={t("search")}
+            onChange={onQuery}
+          />
           <SearchableDropdown
             label={t("language")}
             value={targetLang}
@@ -104,19 +92,18 @@ export function LookupScreen({
 
       <div className="vd-lookup-body">
         <aside className="vd-lookup-master">
-          <div className="vd-lookup-list-head">
-            <span className="vd-plain-meta">{t("termsCount", { count: items.length })}</span>
+          <div className="vd-list-head">
+            <span>{t("termsCount", { count: items.length })}</span>
           </div>
           <TermList items={items} selectedId={selected?.id} onSelect={onSelect} />
           {query.trim() && items.length === 0 ? (
             <div className="vd-lookup-empty">
-              <button
-                type="button"
-                className="vd-primary-btn"
+              <Button
+                variant="primary"
                 onClick={() => onContribute({ word: query, source: "not-found" })}
               >
                 {t("contributeQuery", { query })}
-              </button>
+              </Button>
             </div>
           ) : null}
         </aside>
@@ -126,9 +113,8 @@ export function LookupScreen({
             <TermDetail term={selected} />
             {selected ? (
               <div className="vd-detail-actions">
-                <button
-                  type="button"
-                  className="vd-secondary-btn"
+                <Button
+                  variant="secondary"
                   onClick={() =>
                     onContribute({
                       word: selected.headword,
@@ -139,7 +125,7 @@ export function LookupScreen({
                   }
                 >
                   {t("contributeEdit")}
-                </button>
+                </Button>
               </div>
             ) : null}
             <AiExplainCard
@@ -160,12 +146,15 @@ export function LookupScreen({
               }
             />
           </div>
-          <footer className="vd-statusbar">
-            <span className="vd-plain-meta">
-              {t("indexReady")} · {t("termsCount", { count: termCount })}
-            </span>
-            <span className="vd-plain-meta">{elapsedMs.toFixed(1)} ms</span>
-          </footer>
+          <StatusBar
+            className="vd-lookup-status"
+            left={
+              <span>
+                {t("indexReady")} · {t("termsCount", { count: termCount })}
+              </span>
+            }
+            right={<span className="vd-mono-meta">{elapsedMs.toFixed(1)} ms</span>}
+          />
         </section>
       </div>
     </div>

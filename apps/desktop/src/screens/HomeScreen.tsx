@@ -1,4 +1,11 @@
-import { SearchableDropdown, useI18n, type TermListItem } from "@vedict/ui";
+import {
+  Button,
+  SearchableDropdown,
+  SearchInput,
+  StatusBar,
+  useI18n,
+  type TermListItem,
+} from "@vedict/ui";
 import { domainLabel, domainOptionList, languageOptions } from "../lib/labels";
 import type { IndexStats } from "../lib/api";
 
@@ -61,32 +68,19 @@ export function HomeScreen({
             <p className="vd-plain-meta">{t("homeHint")}</p>
           </div>
           <div className="vd-home-search-row">
-            <div className="vd-home-search-box">
-              <svg className="vd-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="M16 16l4.5 4.5" />
-              </svg>
-              <input
-                value={query}
-                placeholder={t("homePlaceholder")}
-                onChange={(event) => onQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    onOpenLookup();
-                  }
-                }}
-              />
-              {query ? (
-                <button
-                  type="button"
-                  className="vd-clear-btn"
-                  aria-label={t("search")}
-                  onClick={() => onQuery("")}
-                >
-                  ×
-                </button>
-              ) : null}
-            </div>
+            <SearchInput
+              variant="plain"
+              className="vd-home-search-field"
+              value={query}
+              placeholder={t("homePlaceholder")}
+              clearLabel={t("search")}
+              onChange={onQuery}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  onOpenLookup();
+                }
+              }}
+            />
             <div className="vd-home-search-divider" aria-hidden="true" />
             <SearchableDropdown
               variant="plain"
@@ -103,9 +97,9 @@ export function HomeScreen({
               options={domains}
               onChange={onDomain}
             />
-            <button type="button" className="vd-home-submit" onClick={onOpenLookup}>
+            <Button variant="primary" className="vd-home-submit" onClick={onOpenLookup}>
               {t("openResults")}
-            </button>
+            </Button>
           </div>
           <div className="vd-home-quick">
             <div className="vd-home-suggest">
@@ -131,9 +125,9 @@ export function HomeScreen({
                   : t("scopeNote", { lang: langLabel, domain: domainLabelText })}
               </span>
               {overridden ? (
-                <button type="button" className="vd-text-btn" onClick={onResetScope}>
+                <Button variant="text" onClick={onResetScope}>
                   {t("resetSettings")}
-                </button>
+                </Button>
               ) : null}
             </div>
           </div>
@@ -161,12 +155,12 @@ export function HomeScreen({
                       </div>
                       <div className="vd-featured-actions">
                         <span className="vd-plain-meta">{t("saved")}</span>
-                        <button type="button" className="vd-ghost-btn" onClick={onOpenLookup}>
+                        <Button variant="ghost" onClick={onOpenLookup}>
                           {t("openDetail")}
-                        </button>
+                        </Button>
                       </div>
                     </div>
-                    <p>{featured.definition ?? featured.meaning}</p>
+                    <p className="vd-featured-def">{featured.definition ?? featured.meaning}</p>
                   </>
                 ) : (
                   <p className="vd-plain-meta">{t("emptyTerm")}</p>
@@ -177,9 +171,9 @@ export function HomeScreen({
             <section className="vd-home-panel">
               <div className="vd-home-panel-head">
                 <span className="vd-home-panel-title">{t("recentLookups")}</span>
-                <button type="button" className="vd-text-btn" onClick={onOpenLookup}>
+                <Button variant="text" onClick={onOpenLookup}>
                   {t("viewAll")}
-                </button>
+                </Button>
               </div>
               {items.slice(0, 5).map((item) => (
                 <button
@@ -205,9 +199,9 @@ export function HomeScreen({
             <section className="vd-home-panel">
               <div className="vd-home-panel-head">
                 <span className="vd-home-panel-title">{t("offlineIndex")}</span>
-                <button type="button" className="vd-text-btn" onClick={onOpenLibrary}>
+                <Button variant="text" onClick={onOpenLibrary}>
                   {t("managePacks")}
-                </button>
+                </Button>
               </div>
               <div className="vd-index-row">
                 <span className="vd-plain-meta">{t("activePacks")}</span>
@@ -228,9 +222,9 @@ export function HomeScreen({
             <section className="vd-home-panel">
               <div className="vd-home-panel-head">
                 <span className="vd-home-panel-title">{t("confusingPairs")}</span>
-                <button type="button" className="vd-text-btn" onClick={onOpenCompare}>
+                <Button variant="text" onClick={onOpenCompare}>
                   {t("openBoard")}
-                </button>
+                </Button>
               </div>
               {PAIRS.map(([title, key, domainCode]) => (
                 <button
@@ -250,10 +244,14 @@ export function HomeScreen({
           </div>
         </div>
       </div>
-      <footer className="vd-home-status">
-        <span>{t("statusEngine")}</span>
-        <span className="vd-mono-meta">{statusTheme === "dark" ? t("statusDark") : t("statusLight")}</span>
-      </footer>
+      <StatusBar
+        left={<span>{t("statusEngine")}</span>}
+        right={
+          <span className="vd-mono-meta">
+            {statusTheme === "dark" ? t("statusDark") : t("statusLight")}
+          </span>
+        }
+      />
     </div>
   );
 }

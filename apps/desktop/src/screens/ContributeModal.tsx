@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { SearchableDropdown, useI18n } from "@vedict/ui";
+import { Button, Modal, SearchableDropdown, useI18n } from "@vedict/ui";
 import type { Domain, TargetLanguage } from "@vedict/schemas";
 import { submitContribution, type ContributionDraft } from "../lib/api";
 import { domainOptionList, languageOptions } from "../lib/labels";
@@ -46,10 +46,6 @@ export function ContributeModal({
     [prefill.source, t],
   );
 
-  if (!open) {
-    return null;
-  }
-
   async function submit() {
     if (!word.trim() || !meaning.trim() || !definition.trim()) {
       setError(t("contributeRequired"));
@@ -72,78 +68,70 @@ export function ContributeModal({
   }
 
   return (
-    <div className="vd-overlay" onClick={onClose}>
-      <div
-        className="vd-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="contributeModalTitle"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <header className="vd-modal-head">
-          <h2 id="contributeModalTitle">{t("contributeTitle")}</h2>
-          <button type="button" className="vd-text-btn" onClick={onClose}>
-            {t("close")}
-          </button>
-        </header>
-        <p className="vd-plain-meta">
-          EN → {targetLang.toUpperCase()} · {classified}
-        </p>
-        <div className="vd-form-grid">
-          <label>
-            {t("headwordEn")}
-            <input value={word} onChange={(event) => setWord(event.target.value)} />
-          </label>
-          <label>
-            {t("ipa")}
-            <input value={ipa} onChange={(event) => setIpa(event.target.value)} />
-          </label>
-          <SearchableDropdown
-            label={t("targetLang")}
-            value={targetLang}
-            options={languageOptions()}
-            onChange={(value) => setTargetLang(value as TargetLanguage)}
+    <Modal open={open} onClose={onClose} ariaLabelledBy="contributeModalTitle">
+      <header className="vd-modal-head">
+        <h2 id="contributeModalTitle">{t("contributeTitle")}</h2>
+        <Button variant="ghost" size="sm" onClick={onClose}>
+          {t("close")}
+        </Button>
+      </header>
+      <p className="vd-plain-meta">
+        EN → {targetLang.toUpperCase()} · {classified}
+      </p>
+      <div className="vd-form-grid">
+        <label>
+          {t("headwordEn")}
+          <input value={word} onChange={(event) => setWord(event.target.value)} />
+        </label>
+        <label>
+          {t("ipa")}
+          <input value={ipa} onChange={(event) => setIpa(event.target.value)} />
+        </label>
+        <SearchableDropdown
+          label={t("targetLang")}
+          value={targetLang}
+          options={languageOptions()}
+          onChange={(value) => setTargetLang(value as TargetLanguage)}
+        />
+        <SearchableDropdown
+          label={t("domain")}
+          value={domain}
+          options={domainOnly}
+          onChange={(value) => setDomain(value as Domain)}
+        />
+        <label className="vd-span-2">
+          {t("equivalentMeaning")}
+          <input value={meaning} onChange={(event) => setMeaning(event.target.value)} />
+        </label>
+        <label className="vd-span-2">
+          {t("definition")}
+          <textarea
+            value={definition}
+            onChange={(event) => setDefinition(event.target.value)}
           />
-          <SearchableDropdown
-            label={t("domain")}
-            value={domain}
-            options={domainOnly}
-            onChange={(value) => setDomain(value as Domain)}
-          />
-          <label className="vd-span-2">
-            {t("equivalentMeaning")}
-            <input value={meaning} onChange={(event) => setMeaning(event.target.value)} />
-          </label>
-          <label className="vd-span-2">
-            {t("definition")}
-            <textarea
-              value={definition}
-              onChange={(event) => setDefinition(event.target.value)}
-            />
-          </label>
-          <label className="vd-span-2">
-            {t("exampleEn")}
-            <input value={example} onChange={(event) => setExample(event.target.value)} />
-          </label>
-          <label>
-            {t("standardSource")}
-            <input value={standard} onChange={(event) => setStandard(event.target.value)} />
-          </label>
-          <label>
-            {t("contributor")}
-            <input value={author} onChange={(event) => setAuthor(event.target.value)} />
-          </label>
-        </div>
-        {error ? <p className="vd-plain-meta">{error}</p> : null}
-        <footer className="vd-modal-foot">
-          <button type="button" className="vd-text-btn" onClick={onClose}>
-            {t("cancel")}
-          </button>
-          <button type="button" className="vd-primary-btn" onClick={() => void submit()}>
-            {t("submitReview")}
-          </button>
-        </footer>
+        </label>
+        <label className="vd-span-2">
+          {t("exampleEn")}
+          <input value={example} onChange={(event) => setExample(event.target.value)} />
+        </label>
+        <label>
+          {t("standardSource")}
+          <input value={standard} onChange={(event) => setStandard(event.target.value)} />
+        </label>
+        <label>
+          {t("contributor")}
+          <input value={author} onChange={(event) => setAuthor(event.target.value)} />
+        </label>
       </div>
-    </div>
+      {error ? <p className="vd-plain-meta">{error}</p> : null}
+      <footer className="vd-modal-foot">
+        <Button variant="secondary" onClick={onClose}>
+          {t("cancel")}
+        </Button>
+        <Button variant="primary" onClick={() => void submit()}>
+          {t("submitReview")}
+        </Button>
+      </footer>
+    </Modal>
   );
 }

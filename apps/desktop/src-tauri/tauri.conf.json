@@ -15,7 +15,13 @@
         "label": "main",
         "title": "vedict",
         "width": 1180,
-        "height": 760
+        "height": 760,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": {
+          "x": 14,
+          "y": 24
+        }
       },
       {
         "label": "spotlight",

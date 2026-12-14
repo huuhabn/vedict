@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { I18nProvider, ScopeBar, SearchableDropdown, TermDetail, useI18n } from "@vedict/ui";
+import {
+  Button,
+  I18nProvider,
+  ScopeBar,
+  SearchableDropdown,
+  TermDetail,
+  useI18n,
+} from "@vedict/ui";
 import { explainTerm, searchTerms, submitContribution } from "../../lib/bridge";
 import { domainLabel, domainOptionList, languageOptions } from "../../lib/labels";
 import { DEFAULT_EXT_SETTINGS, resolveExtAppearance } from "../../lib/settings";
@@ -85,9 +92,9 @@ function PopoverBody({
           <div className="vd-ext-brand">vedict</div>
           <p className="vd-plain-meta">EN → {lookup.targetLang.toUpperCase()}</p>
         </div>
-        <button type="button" className="vd-text-btn" onClick={onClose}>
+        <Button variant="ghost" size="sm" onClick={onClose}>
           {t("close")}
-        </button>
+        </Button>
       </header>
       <div className="vd-ext-body">
         <SearchableDropdown
@@ -119,23 +126,22 @@ function PopoverBody({
           <p className="vd-plain-meta">{ai}</p>
         ) : null}
         <div className="vd-ext-actions">
-          <button type="button" className="vd-text-btn" onClick={() => void runAi()}>
+          <Button variant="secondary" size="sm" onClick={() => void runAi()}>
             AI Explain
-          </button>
-          <button type="button" className="vd-primary-btn" onClick={() => void contribute()}>
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => void contribute()}>
             {selected ? t("contributeEdit") : t("contributeQuery", { query: word })}
-          </button>
+          </Button>
         </div>
         {contributeStatus ? <p className="vd-plain-meta">{contributeStatus}</p> : null}
-        <button
-          type="button"
-          className="vd-text-btn"
+        <Button
+          variant="text"
           onClick={() => {
             void searchTerms(word, lookup.targetLang, lookup.domain);
           }}
         >
           {t("refreshDict")}
-        </button>
+        </Button>
       </div>
     </div>
   );

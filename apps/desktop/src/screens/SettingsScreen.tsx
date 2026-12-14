@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SearchableDropdown, UI_LANGUAGES, useI18n } from "@vedict/ui";
+import { Button, PageHeader, SearchableDropdown, UI_LANGUAGES, useI18n } from "@vedict/ui";
 import {
   clearApiKey,
   getBridgeStatus,
@@ -79,9 +79,6 @@ export function SettingsScreen({
   return (
     <div className="vd-settings">
       <nav className="vd-settings-nav vd-scroll" aria-label={t("settingsNav")}>
-        <button type="button" className="vd-text-btn" onClick={() => window.dispatchEvent(new CustomEvent("vedict:home"))}>
-          {t("settingsBackHome")}
-        </button>
         <button
           type="button"
           className="vd-settings-nav-btn"
@@ -139,26 +136,26 @@ function BridgePane() {
   }, []);
 
   return (
-    <div>
-      <h1>{t("bridgeTitle")}</h1>
-      <p className="vd-plain-meta">{t("bridgeSub")}</p>
-      <p className="vd-plain-meta">
-        {t("bridgeUrl")} · {status?.url ?? "http://127.0.0.1:47821"}
-      </p>
-      <p className="vd-plain-meta">
-        {t("pairingToken")} · {status?.token ?? t("loading")}
-      </p>
-      <button
-        type="button"
-        className="vd-primary-btn"
-        onClick={() => {
-          if (status?.token) {
-            void navigator.clipboard.writeText(status.token);
-          }
-        }}
-      >
-        {t("copyToken")}
-      </button>
+    <div className="vd-settings-pane">
+      <PageHeader title={t("bridgeTitle")} subtitle={t("bridgeSub")} />
+      <div className="vd-settings-block">
+        <p className="vd-plain-meta">
+          {t("bridgeUrl")} · {status?.url ?? "http://127.0.0.1:47821"}
+        </p>
+        <p className="vd-plain-meta">
+          {t("pairingToken")} · {status?.token ?? t("loading")}
+        </p>
+        <Button
+          variant="primary"
+          onClick={() => {
+            if (status?.token) {
+              void navigator.clipboard.writeText(status.token);
+            }
+          }}
+        >
+          {t("copyToken")}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -172,9 +169,8 @@ function GeneralPane({
 }) {
   const { t } = useI18n();
   return (
-    <div>
-      <h1>{t("generalTitle")}</h1>
-      <p className="vd-plain-meta">{t("generalSub")}</p>
+    <div className="vd-settings-pane">
+      <PageHeader title={t("generalTitle")} subtitle={t("generalSub")} />
       <div className="vd-pref">
         <div>
           <div className="vd-pref-label">{t("appearance")}</div>
@@ -275,9 +271,8 @@ function ThemePane({
 }) {
   const { t } = useI18n();
   return (
-    <div>
-      <h1>{t("themeTitle")}</h1>
-      <p className="vd-plain-meta">{t("themeSub")}</p>
+    <div className="vd-settings-pane">
+      <PageHeader title={t("themeTitle")} subtitle={t("themeSub")} />
       <div className="vd-seg">
         {(
           [
@@ -368,22 +363,21 @@ function AiPane({
   }
 
   return (
-    <div>
-      <h1>{t("aiTitle")}</h1>
-      <p className="vd-plain-meta">{t("aiSub")}</p>
+    <div className="vd-settings-pane">
+      <PageHeader title={t("aiTitle")} subtitle={t("aiSub")} />
       <div className="vd-pref">
         <div>
           <div className="vd-pref-label">{t("enableAi")}</div>
           <p className="vd-plain-meta">{t("enableAiDesc")}</p>
         </div>
-        <button
-          type="button"
-          className="vd-text-btn"
+        <Button
+          variant="secondary"
+          size="sm"
           aria-pressed={ai.enabled}
           onClick={() => patch({ enabled: !ai.enabled })}
         >
           {ai.enabled ? t("on") : t("off")}
-        </button>
+        </Button>
       </div>
       <div className="vd-pref">
         <div>
@@ -430,15 +424,15 @@ function AiPane({
             autoComplete="off"
             onChange={(event) => setApiKey(event.target.value)}
           />
-          <button type="button" className="vd-text-btn" onClick={() => setShowKey((value) => !value)}>
+          <Button variant="secondary" size="sm" onClick={() => setShowKey((value) => !value)}>
             {showKey ? t("hide") : t("show")}
-          </button>
-          <button type="button" className="vd-primary-btn" onClick={() => void persistKey()}>
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => void persistKey()}>
             {t("saveKeychain")}
-          </button>
-          <button
-            type="button"
-            className="vd-text-btn"
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => {
               void testAiConnection(settings)
                 .then(setStatus)
@@ -448,7 +442,7 @@ function AiPane({
             }}
           >
             {t("test")}
-          </button>
+          </Button>
         </div>
       </div>
       <div className="vd-pref">
@@ -461,19 +455,20 @@ function AiPane({
           onChange={(event) => patch({ baseUrl: event.target.value })}
         />
       </div>
-      <p className="vd-plain-meta">{status}</p>
-      <button
-        type="button"
-        className="vd-text-btn"
-        onClick={() => {
-          void clearApiKey(ai.provider).then(() => {
-            patch({ apiKeyMasked: undefined });
-            setStatus(t("keyCleared"));
-          });
-        }}
-      >
-        {t("clearKey")}
-      </button>
+      <div className="vd-ai-actions">
+        <p className="vd-plain-meta">{status}</p>
+        <Button
+          variant="text"
+          onClick={() => {
+            void clearApiKey(ai.provider).then(() => {
+              patch({ apiKeyMasked: undefined });
+              setStatus(t("keyCleared"));
+            });
+          }}
+        >
+          {t("clearKey")}
+        </Button>
+      </div>
       <div className="vd-pref">
         <div>
           <div className="vd-pref-label">{t("temperature")}</div>
@@ -497,14 +492,14 @@ function AiPane({
           <div className="vd-pref-label">{t("autoExplain")}</div>
           <p className="vd-plain-meta">{t("autoExplainDesc")}</p>
         </div>
-        <button
-          type="button"
-          className="vd-text-btn"
+        <Button
+          variant="secondary"
+          size="sm"
           aria-pressed={ai.autoExplain}
           onClick={() => patch({ autoExplain: !ai.autoExplain })}
         >
           {ai.autoExplain ? t("on") : t("off")}
-        </button>
+        </Button>
       </div>
       <div className="vd-pref-label">{t("customPrompt")}</div>
       <div className="vd-seg">
@@ -538,30 +533,29 @@ function AiPane({
       <p className="vd-plain-meta">{t("insertVars")}</p>
       <div className="vd-ai-actions">
         {["{{word}}", "{{targetLang}}", "{{domain}}", "{{standard}}"].map((token) => (
-          <button
+          <Button
             key={token}
-            type="button"
-            className="vd-text-btn"
+            variant="ghost"
+            size="sm"
             onClick={() => patch({ customPrompt: `${ai.customPrompt}${token}` })}
           >
             {token}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="vd-ai-actions">
-        <button
-          type="button"
-          className="vd-text-btn"
+        <Button
+          variant="secondary"
           onClick={() => patch({ customPrompt: PROMPTS[ai.promptPreset] ?? PROMPTS.deep })}
         >
           {t("restorePrompt")}
-        </button>
-        <button type="button" className="vd-primary-btn" onClick={() => onChange(settings)}>
+        </Button>
+        <Button variant="primary" onClick={() => onChange(settings)}>
           {t("saveByok")}
-        </button>
-        <button type="button" className="vd-text-btn" onClick={onTryAi}>
+        </Button>
+        <Button variant="text" onClick={onTryAi}>
           {t("tryAi")}
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -27,7 +27,7 @@ export function TermDetail({ term }: TermDetailProps) {
       <h2>{term.headword}</h2>
       <p className="vd-term-meta">{metaParts.join(" · ")}</p>
       <p className="vd-term-meaning">{term.meaning}</p>
-      {term.definition ? <p>{term.definition}</p> : null}
+      {term.definition ? <p className="vd-term-definition">{term.definition}</p> : null}
       {term.example ? <p className="vd-term-example">{term.example}</p> : null}
     </section>
   );

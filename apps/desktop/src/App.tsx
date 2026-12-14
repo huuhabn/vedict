@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { I18nProvider, useI18n, type TermListItem } from "@vedict/ui";
+import { I18nProvider, Modal, useI18n, type TermListItem } from "@vedict/ui";
 import type { Domain, TargetLanguage } from "@vedict/schemas";
+import { WindowHeader } from "./components/WindowHeader";
 import {
   DEFAULT_SETTINGS,
   getIndexStats,
@@ -13,7 +14,7 @@ import {
   type IndexStats,
 } from "./lib/api";
 import { applyAppearance } from "./lib/appearance";
-import { domainLabel } from "./lib/labels";
+import { mapHitToTermItem } from "./lib/mappers";
 import { isScopeOverridden } from "./lib/scope";
 import { CompareScreen } from "./screens/CompareScreen";
 import { ContributeModal, type ContributePrefill } from "./screens/ContributeModal";
@@ -67,6 +68,7 @@ function AppShell({
     domain: "tech",
   });
   const [reloadToken, setReloadToken] = useState(0);
+
   useEffect(() => {
     void getSettings().then((loaded) => {
       setSettings(loaded);
@@ -85,18 +87,7 @@ function AppShell({
   useEffect(() => {
     const handle = window.setTimeout(() => {
       void searchTerms(query, targetLang, domain).then((result) => {
-        const next = result.hits.map((hit) => ({
-          id: hit.term.id,
-          headword: hit.term.headword,
-          meaning: hit.translation.meaning,
-          definition: hit.translation.definition,
-          targetLang: hit.translation.targetLang,
-          domain: domainLabel(hit.term.domain),
-          domainCode: hit.term.domain,
-          ipa: hit.term.ipa,
-          standard: hit.term.standard,
-          example: hit.translation.example,
-        }));
+        const next = result.hits.map(mapHitToTermItem);
         setItems(next);
         setElapsedMs(result.elapsedMs);
         setStats(result.stats);
@@ -188,176 +179,169 @@ function AppShell({
     ["finance", "railFinance"],
     ["engineering", "railEngineering"],
   ] as const;
-  const showTrafficLights = !runningInTauri();
+  const isTauri = runningInTauri();
 
   return (
-    <div className={screen === "settings" ? "vd-shell vd-shell-settings vd-ui-root" : "vd-shell vd-ui-root"}>
-      {screen !== "settings" ? (
-        <aside className="vd-rail">
-          <div>
-            <p className="vd-rail-label">{t("workspace")}</p>
-            {nav.map(([id, key, d]) => (
+    <div className="vd-window vd-ui-root">
+      <WindowHeader
+        isSettings={screen === "settings"}
+        isTauri={isTauri}
+        onOpenSpotlight={() => void openSpotlight()}
+        onOpenSettings={() => setScreen("settings")}
+        onBackHome={() => setScreen("home")}
+      />
+      <div className={screen === "settings" ? "vd-shell vd-shell-settings" : "vd-shell"}>
+        {screen !== "settings" ? (
+          <aside className="vd-rail">
+            <div>
+              <p className="vd-rail-label">{t("workspace")}</p>
+              {nav.map(([id, key, d]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-current={screen === id ? "page" : undefined}
+                  onClick={() => setScreen(id)}
+                >
+                  <Icon d={d} />
+                  {t(key)}
+                </button>
+              ))}
               <button
-                key={id}
                 type="button"
-                aria-current={screen === id ? "page" : undefined}
-                onClick={() => setScreen(id)}
+                onClick={() => {
+                  setSettingsPane("bridge");
+                  setScreen("settings");
+                }}
               >
-                <Icon d={d} />
-                {t(key)}
+                <Icon d="M4 5h16v14H4zM4 9h16M15 9v10" />
+                {t("navExtension")}
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                setSettingsPane("bridge");
+              {screen === "home" ? (
+                <>
+                  <p className="vd-rail-label vd-rail-gap">{t("domainQuickFilter")}</p>
+                  {railDomains.map(([value, key]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-current={domain === value ? "page" : undefined}
+                      onClick={() => {
+                        setDomain(value);
+                        setScreen("lookup");
+                      }}
+                    >
+                      {t(key)}
+                    </button>
+                  ))}
+                </>
+              ) : null}
+            </div>
+            <button type="button" onClick={() => setScreen("settings")}>
+              <svg className="vd-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <circle cx="9" cy="7" r="2.2" className="vd-slider-knob" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+                <circle cx="15" cy="17" r="2.2" className="vd-slider-knob" />
+              </svg>
+              {t("navSettings")}
+              <span className="vd-plain-meta">⌘,</span>
+            </button>
+          </aside>
+        ) : null}
+        <main className="vd-main">
+          {screen === "home" ? (
+            <HomeScreen
+              query={query}
+              targetLang={targetLang}
+              domain={domain}
+              overridden={overridden}
+              stats={stats}
+              items={items}
+              statusTheme={settings.themeMode === "dark" ? "dark" : "light"}
+              onQuery={setQuery}
+              onTargetLang={setTargetLang}
+              onDomain={setDomain}
+              onResetScope={() => {
+                setTargetLang(settings.defaultTargetLang);
+                setDomain(settings.defaultDomain);
+              }}
+              onOpenLookup={() => setScreen("lookup")}
+              onOpenCompare={() => setScreen("compare")}
+              onOpenLibrary={() => setScreen("library")}
+            />
+          ) : null}
+          {screen === "lookup" ? (
+            <LookupScreen
+              query={query}
+              targetLang={targetLang}
+              domain={domain}
+              overridden={overridden}
+              items={items}
+              selectedId={selectedId}
+              elapsedMs={elapsedMs}
+              termCount={stats?.termCount ?? items.length}
+              settings={settings}
+              onQuery={setQuery}
+              onTargetLang={setTargetLang}
+              onDomain={setDomain}
+              onResetScope={() => {
+                setTargetLang(settings.defaultTargetLang);
+                setDomain(settings.defaultDomain);
+              }}
+              onSelect={setSelectedId}
+              onContribute={openContribute}
+              onOpenAiSettings={() => {
+                setSettingsPane("ai");
                 setScreen("settings");
               }}
-            >
-              <Icon d="M4 5h16v14H4zM4 9h16M15 9v10" />
-              {t("navExtension")}
-            </button>
-            {screen === "home" ? (
-              <>
-                <p className="vd-rail-label vd-rail-gap">{t("domainQuickFilter")}</p>
-                {railDomains.map(([value, key]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-current={domain === value ? "page" : undefined}
-                    onClick={() => {
-                      setDomain(value);
-                      setScreen("lookup");
-                    }}
-                  >
-                    {t(key)}
-                  </button>
-                ))}
-              </>
-            ) : null}
-          </div>
-          <button type="button" onClick={() => setScreen("settings")}>
-            <Icon d="M4 7h16M9 7a2.2 2.2 0 1 0 0.01 0M4 17h16M15 17a2.2 2.2 0 1 0 0.01 0" />
-            {t("navSettings")}
-            <span className="vd-plain-meta">⌘,</span>
-          </button>
-        </aside>
-      ) : null}
-      <main className="vd-main">
-        {screen !== "settings" ? (
-          <div className="vd-titlebar">
-            <div className="vd-titlebar-left">
-              {showTrafficLights ? (
-                <span className="vd-traffic" aria-hidden="true">
-                  <span className="vd-tl vd-tl-red" />
-                  <span className="vd-tl vd-tl-yellow" />
-                  <span className="vd-tl vd-tl-green" />
-                </span>
-              ) : null}
-              <span>{t("windowTitle")}</span>
-            </div>
-            <div className="vd-titlebar-actions">
-              <button type="button" className="vd-text-btn" onClick={() => void openSpotlight()}>
-                {t("modalSpotlight")} · ⌘⇧K
-              </button>
-              <button type="button" className="vd-text-btn" onClick={() => setScreen("settings")}>
-                {t("navSettings")}
-              </button>
-            </div>
-          </div>
-        ) : null}
-        {screen === "home" ? (
-          <HomeScreen
-            query={query}
-            targetLang={targetLang}
-            domain={domain}
-            overridden={overridden}
-            stats={stats}
-            items={items}
-            statusTheme={settings.themeMode === "dark" ? "dark" : "light"}
-            onQuery={setQuery}
-            onTargetLang={setTargetLang}
-            onDomain={setDomain}
-            onResetScope={() => {
-              setTargetLang(settings.defaultTargetLang);
-              setDomain(settings.defaultDomain);
-            }}
-            onOpenLookup={() => setScreen("lookup")}
-            onOpenCompare={() => setScreen("compare")}
-            onOpenLibrary={() => setScreen("library")}
-          />
-        ) : null}
-        {screen === "lookup" ? (
-          <LookupScreen
-            query={query}
-            targetLang={targetLang}
-            domain={domain}
-            overridden={overridden}
-            items={items}
-            selectedId={selectedId}
-            elapsedMs={elapsedMs}
-            termCount={stats?.termCount ?? items.length}
-            settings={settings}
-            onQuery={setQuery}
-            onTargetLang={setTargetLang}
-            onDomain={setDomain}
-            onResetScope={() => {
-              setTargetLang(settings.defaultTargetLang);
-              setDomain(settings.defaultDomain);
-            }}
-            onSelect={setSelectedId}
-            onContribute={openContribute}
-            onOpenAiSettings={() => {
-              setSettingsPane("ai");
-              setScreen("settings");
-            }}
-          />
-        ) : null}
-        {screen === "compare" ? (
-          <CompareScreen
-            items={items}
-            targetLang={targetLang}
-            domain={domain}
-            overridden={overridden}
-            onTargetLang={setTargetLang}
-            onResetScope={() => {
-              setTargetLang(settings.defaultTargetLang);
-              setDomain(settings.defaultDomain);
-            }}
-          />
-        ) : null}
-        {screen === "library" ? <LibraryScreen /> : null}
-        {screen === "review" ? (
-          <ReviewScreen
-            key={reloadToken}
-            onContribute={() => openContribute()}
-          />
-        ) : null}
-        {screen === "settings" ? (
-          <SettingsScreen
-            pane={settingsPane}
-            settings={settings}
-            onPane={setSettingsPane}
-            onChange={(next) => void persist(next)}
-            onTryAi={() => setScreen("lookup")}
-          />
-        ) : null}
-      </main>
-      {overlayOpen ? (
-        <div className="vd-overlay" onClick={() => setOverlayOpen(false)}>
-          <div onClick={(event) => event.stopPropagation()}>
-            <SpotlightPanel
-              settings={settings}
-              onClose={() => setOverlayOpen(false)}
-              onOpenMain={(id) => {
-                setSelectedId(id);
-                setScreen("lookup");
-                setOverlayOpen(false);
+            />
+          ) : null}
+          {screen === "compare" ? (
+            <CompareScreen
+              items={items}
+              targetLang={targetLang}
+              domain={domain}
+              overridden={overridden}
+              onTargetLang={setTargetLang}
+              onResetScope={() => {
+                setTargetLang(settings.defaultTargetLang);
+                setDomain(settings.defaultDomain);
               }}
             />
-          </div>
-        </div>
-      ) : null}
+          ) : null}
+          {screen === "library" ? <LibraryScreen /> : null}
+          {screen === "review" ? (
+            <ReviewScreen
+              key={reloadToken}
+              onContribute={() => openContribute()}
+            />
+          ) : null}
+          {screen === "settings" ? (
+            <SettingsScreen
+              pane={settingsPane}
+              settings={settings}
+              onPane={setSettingsPane}
+              onChange={(next) => void persist(next)}
+              onTryAi={() => setScreen("lookup")}
+            />
+          ) : null}
+        </main>
+      </div>
+      <Modal
+        open={overlayOpen}
+        onClose={() => setOverlayOpen(false)}
+        variant="spotlight"
+        ariaLabel={t("spotlightAria")}
+      >
+        <SpotlightPanel
+          settings={settings}
+          onClose={() => setOverlayOpen(false)}
+          onOpenMain={(id) => {
+            setSelectedId(id);
+            setScreen("lookup");
+            setOverlayOpen(false);
+          }}
+        />
+      </Modal>
       <ContributeModal
         key={`${contributeOpen}-${contributePrefill.word ?? ""}-${contributePrefill.source ?? ""}`}
         open={contributeOpen}

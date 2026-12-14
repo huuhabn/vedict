@@ -1,5 +1,12 @@
 import { useMemo, useState } from "react";
-import { ScopeBar, SearchableDropdown, useI18n, type TermListItem } from "@vedict/ui";
+import {
+  Button,
+  PageHeader,
+  ScopeBar,
+  SearchableDropdown,
+  useI18n,
+  type TermListItem,
+} from "@vedict/ui";
 import { domainLabel, languageOptions } from "../lib/labels";
 
 type CompareScreenProps = {
@@ -44,31 +51,30 @@ export function CompareScreen({
 
   return (
     <div className="vd-compare">
-      <header className="vd-compare-bar">
-        <div>
-          <h1>{t("compareTitle")}</h1>
-          <p className="vd-plain-meta">
-            EN → {targetLang.toUpperCase()} · {domainLabel(domain)}
-          </p>
-        </div>
-        <div className="vd-compare-controls">
-          <SearchableDropdown
-            label={t("language")}
-            value={targetLang}
-            options={languageOptions()}
-            onChange={onTargetLang}
-          />
-          <ScopeBar
-            targetLang={targetLang}
-            domain={domainLabel(domain)}
-            overridden={overridden}
-            onReset={onResetScope}
-          />
-          <button type="button" className="vd-primary-btn" onClick={copyTable}>
-            {t("copyCompare")}
-          </button>
-        </div>
-      </header>
+      <PageHeader
+        className="vd-compare-bar"
+        title={t("compareTitle")}
+        subtitle={`EN → ${targetLang.toUpperCase()} · ${domainLabel(domain)}`}
+        actions={
+          <div className="vd-compare-controls">
+            <SearchableDropdown
+              label={t("language")}
+              value={targetLang}
+              options={languageOptions()}
+              onChange={onTargetLang}
+            />
+            <ScopeBar
+              targetLang={targetLang}
+              domain={domainLabel(domain)}
+              overridden={overridden}
+              onReset={onResetScope}
+            />
+            <Button variant="primary" onClick={copyTable}>
+              {t("copyCompare")}
+            </Button>
+          </div>
+        }
+      />
       <div className="vd-compare-picks">
         <SearchableDropdown
           label={t("compareLeft")}
@@ -103,8 +109,8 @@ function CompareColumn({ item, empty }: { item?: TermListItem; empty: string }) 
       <p className="vd-plain-meta">
         EN → {item.targetLang.toUpperCase()} · {item.domain}
       </p>
-      <p>{item.meaning}</p>
-      {item.definition ? <p>{item.definition}</p> : null}
+      <p className="vd-compare-meaning">{item.meaning}</p>
+      {item.definition ? <p className="vd-compare-def">{item.definition}</p> : null}
     </section>
   );
 }

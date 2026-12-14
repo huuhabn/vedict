@@ -9,12 +9,13 @@ export type DomainTabsProps = {
   value: string;
   tabs: DomainTab[];
   onChange: (value: string) => void;
+  ariaLabel?: string;
 };
 
-export function DomainTabs({ value, tabs, onChange }: DomainTabsProps) {
+export function DomainTabs({ value, tabs, onChange, ariaLabel }: DomainTabsProps) {
   const { t } = useI18n();
   return (
-    <div className="vd-tabs" role="tablist" aria-label={t("domain")}>
+    <div className="vd-tabs" role="tablist" aria-label={ariaLabel ?? t("domain")}>
       {tabs.map((tab) => (
         <button
           key={tab.value}

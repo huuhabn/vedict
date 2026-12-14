@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
-import { useI18n } from "@vedict/ui";
+import { Button, PageHeader, SearchInput, useI18n } from "@vedict/ui";
 import { importVdict, listPacks, runningInTauri, setPackEnabled, type PackRecord } from "../lib/api";
 
 export function LibraryScreen() {
@@ -51,44 +51,43 @@ export function LibraryScreen() {
 
   return (
     <div className="vd-library">
-      <header className="vd-library-head">
-        <div>
-          <h1>{t("libraryTitle")}</h1>
-          <p className="vd-plain-meta">{t("libraryMeta", { count: visible.length })}</p>
-        </div>
-        <button type="button" className="vd-primary-btn" onClick={() => void upload()}>
-          {t("uploadPack")}
-        </button>
-      </header>
+      <PageHeader
+        title={t("libraryTitle")}
+        subtitle={t("libraryMeta", { count: visible.length })}
+        actions={
+          <Button variant="primary" onClick={() => void upload()}>
+            {t("uploadPack")}
+          </Button>
+        }
+      />
       {importingInline ? (
         <form className="vd-inline-import" onSubmit={(event) => void submitInlineImport(event)}>
           <input
-            className="vd-search-input"
+            className="vd-input"
             autoFocus
             value={packName}
             placeholder={t("packMockPrompt")}
             onChange={(event) => setPackName(event.target.value)}
           />
-          <button type="submit" className="vd-primary-btn">
+          <Button type="submit" variant="primary">
             {t("uploadPack")}
-          </button>
-          <button
-            type="button"
-            className="vd-text-btn"
+          </Button>
+          <Button
+            variant="secondary"
             onClick={() => {
               setImportingInline(false);
               setPackName("");
             }}
           >
             {t("cancel")}
-          </button>
+          </Button>
         </form>
       ) : null}
-      <input
-        className="vd-search-input"
+      <SearchInput
         value={filter}
         placeholder={t("libraryFilter")}
-        onChange={(event) => setFilter(event.target.value)}
+        clearLabel={t("search")}
+        onChange={setFilter}
       />
       <ul className="vd-pack-list vd-scroll">
         {visible.map((pack) => (
@@ -103,15 +102,15 @@ export function LibraryScreen() {
                 })}
               </p>
             </div>
-            <button
-              type="button"
-              className="vd-text-btn"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 void setPackEnabled(pack.id, !pack.enabled).then(reload);
               }}
             >
               {pack.enabled ? t("packDisable") : t("packEnable")}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

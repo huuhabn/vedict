@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useI18n } from "@vedict/ui";
+import { Button, DomainTabs, PageHeader, SearchInput, useI18n } from "@vedict/ui";
 import {
   findExistingTerm,
   listContributions,
@@ -77,51 +77,54 @@ export function ReviewScreen({ onContribute }: ReviewScreenProps) {
     void navigator.clipboard.writeText(payload);
   }
 
-  const statusTabs = [
-    ["pending", t("statusPending")],
-    ["approved", t("statusApproved")],
-    ["rejected", t("statusRejected")],
-    ["all", t("statusAll")],
-  ] as const;
+  const statusTabs = useMemo(
+    () =>
+      (
+        [
+          ["pending", t("statusPending")],
+          ["approved", t("statusApproved")],
+          ["rejected", t("statusRejected")],
+          ["all", t("statusAll")],
+        ] as const
+      ).map(([value, label]) => ({
+        value,
+        label: `${label} · ${
+          value === "all" ? allItems.length : allItems.filter((item) => item.status === value).length
+        }`,
+      })),
+    [allItems, t],
+  );
 
   return (
     <div className="vd-review">
-      <header className="vd-review-head">
-        <div>
-          <h1>{t("reviewTitle")}</h1>
-          <p className="vd-plain-meta">{t("reviewMeta")}</p>
-        </div>
-        <div className="vd-ai-actions">
-          <button type="button" className="vd-primary-btn" onClick={onContribute}>
-            {t("contributeNew")}
-          </button>
-          <button type="button" className="vd-text-btn" onClick={exportJson}>
-            {t("exportJson")}
-          </button>
-        </div>
-      </header>
-      <div className="vd-tabs" role="tablist" aria-label={t("filterStatus")}>
-        {statusTabs.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            className="vd-tab"
-            role="tab"
-            aria-selected={status === value}
-            onClick={() => setStatus(value)}
-          >
-            {label} · {value === "all" ? allItems.length : allItems.filter((item) => item.status === value).length}
-          </button>
-        ))}
-      </div>
-      <input
-        className="vd-search-input"
+      <PageHeader
+        title={t("reviewTitle")}
+        subtitle={t("reviewMeta")}
+        actions={
+          <>
+            <Button variant="secondary" onClick={exportJson}>
+              {t("exportJson")}
+            </Button>
+            <Button variant="primary" onClick={onContribute}>
+              {t("contributeNew")}
+            </Button>
+          </>
+        }
+      />
+      <DomainTabs
+        value={status}
+        tabs={statusTabs}
+        ariaLabel={t("filterStatus")}
+        onChange={setStatus}
+      />
+      <SearchInput
         value={query}
         placeholder={t("reviewFilter")}
-        onChange={(event) => setQuery(event.target.value)}
+        clearLabel={t("search")}
+        onChange={setQuery}
       />
       <div className="vd-review-split">
-        <aside className="vd-scroll">
+        <aside className="vd-review-list vd-scroll">
           {filtered.map((item) => (
             <button
               key={item.id}
@@ -138,7 +141,7 @@ export function ReviewScreen({ onContribute }: ReviewScreenProps) {
             </button>
           ))}
         </aside>
-        <section className="vd-scroll">
+        <section className="vd-review-detail vd-scroll">
           {selected ? (
             <>
               <h2>{selected.word}</h2>
@@ -148,13 +151,15 @@ export function ReviewScreen({ onContribute }: ReviewScreenProps) {
               <div className="vd-diff">
                 <div>
                   <p className="vd-plain-meta">{t("currentVersion")}</p>
-                  <p>{current?.translation.meaning ?? t("notInDictionary")}</p>
-                  <p>{current?.translation.definition ?? ""}</p>
+                  <p className="vd-compare-meaning">
+                    {current?.translation.meaning ?? t("notInDictionary")}
+                  </p>
+                  <p className="vd-compare-def">{current?.translation.definition ?? ""}</p>
                 </div>
                 <div>
                   <p className="vd-plain-meta">{t("proposedVersion")}</p>
-                  <p>{selected.proposedMeaning}</p>
-                  <p>{selected.definition}</p>
+                  <p className="vd-compare-meaning">{selected.proposedMeaning}</p>
+                  <p className="vd-compare-def">{selected.definition}</p>
                 </div>
               </div>
               <label className="vd-note">
@@ -163,12 +168,12 @@ export function ReviewScreen({ onContribute }: ReviewScreenProps) {
               </label>
               {selected.status === "pending" ? (
                 <div className="vd-ai-actions">
-                  <button type="button" className="vd-primary-btn" onClick={() => void decide(true)}>
+                  <Button variant="primary" onClick={() => void decide(true)}>
                     {t("approveMerge")}
-                  </button>
-                  <button type="button" className="vd-text-btn" onClick={() => void decide(false)}>
+                  </Button>
+                  <Button variant="secondary" onClick={() => void decide(false)}>
                     {t("reject")}
-                  </button>
+                  </Button>
                 </div>
               ) : null}
             </>

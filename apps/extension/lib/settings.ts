@@ -104,7 +104,10 @@ export function resolveExtAppearance(
     theme,
     themePreset: scope.themePreset || "macos-classic",
     accent: scope.accent && scope.accent !== "blue" ? scope.accent : undefined,
-    uiFont: scope.uiFont || "open-sans",
+    uiFont:
+      scope.uiFont && ["open-sans", "sf-pro", "inter", "system"].includes(scope.uiFont)
+        ? scope.uiFont
+        : "open-sans",
   };
 }
 

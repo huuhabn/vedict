@@ -6,14 +6,37 @@ body,
   background: var(--vd-surface-canvas);
   color: var(--vd-ink-primary);
   font-family: var(--vd-font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 .vd-ext-shell,
 .vd-ext-panel,
-.vd-ext-options {
+.vd-ext-options,
+.vd-ext-popover {
   background: var(--vd-surface-canvas);
   color: var(--vd-ink-primary);
   font-family: var(--vd-font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.vd-ext-shell .vd-term-detail .vd-term-definition,
+.vd-ext-popover .vd-term-detail .vd-term-definition,
+.vd-ext-panel .vd-term-detail .vd-term-definition {
+  font-size: 14px;
+  line-height: 1.58;
 }
 
 .vd-ext-popup {

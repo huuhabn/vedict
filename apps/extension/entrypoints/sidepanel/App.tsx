@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  Button,
+  DomainTabs,
   I18nProvider,
   ScopeBar,
   SearchableDropdown,
+  SearchInput,
+  StatusBar,
   TermDetail,
   TermList,
   useI18n,
@@ -52,6 +56,15 @@ function SidePanelBody({ lookup }: { lookup: ReturnType<typeof useLookup> }) {
 
   const selected = lookup.items.find((item) => item.id === lookup.selectedId) ?? lookup.items[0];
 
+  const panelTabs = useMemo(
+    () => [
+      { value: "page", label: `${t("tabPage")} · ${pageTerms.length}` },
+      { value: "search", label: t("tabSearch") },
+      { value: "notes", label: `${t("tabNotes")} · ${notes.length}` },
+    ],
+    [notes.length, pageTerms.length, t],
+  );
+
   async function openTerm(word: string) {
     lookup.setQuery(word);
     setTab("search");
@@ -78,20 +91,25 @@ function SidePanelBody({ lookup }: { lookup: ReturnType<typeof useLookup> }) {
           <p className="vd-plain-meta">{t("sidePanelSub")}</p>
         </div>
       </header>
-      <div className="vd-tabs" role="tablist">
-        <button type="button" className="vd-tab" role="tab" aria-selected={tab === "page"} onClick={() => setTab("page")}>
-          {t("tabPage")} · {pageTerms.length}
-        </button>
-        <button type="button" className="vd-tab" role="tab" aria-selected={tab === "search"} onClick={() => setTab("search")}>
-          {t("tabSearch")}
-        </button>
-        <button type="button" className="vd-tab" role="tab" aria-selected={tab === "notes"} onClick={() => setTab("notes")}>
-          {t("tabNotes")} · {notes.length}
-        </button>
-      </div>
+      <DomainTabs
+        value={tab}
+        tabs={panelTabs}
+        ariaLabel={t("sidePanelTitle")}
+        onChange={(value) => setTab(value as Tab)}
+      />
       <div className="vd-ext-scope">
-        <SearchableDropdown label={t("language")} value={lookup.targetLang} options={languageOptions()} onChange={lookup.setTargetLang} />
-        <SearchableDropdown label={t("domain")} value={lookup.domain} options={domainOptionList()} onChange={lookup.setDomain} />
+        <SearchableDropdown
+          label={t("language")}
+          value={lookup.targetLang}
+          options={languageOptions()}
+          onChange={lookup.setTargetLang}
+        />
+        <SearchableDropdown
+          label={t("domain")}
+          value={lookup.domain}
+          options={domainOptionList()}
+          onChange={lookup.setDomain}
+        />
         <ScopeBar
           targetLang={lookup.targetLang}
           domain={domainLabel(lookup.domain)}
@@ -102,33 +120,33 @@ function SidePanelBody({ lookup }: { lookup: ReturnType<typeof useLookup> }) {
       <div className="vd-ext-scroll">
         {tab === "page" ? (
           <div className="vd-ext-body">
-            <input
-              className="vd-ext-search"
+            <SearchInput
               value={pageFilter}
               placeholder={t("filterPageTerms")}
-              onChange={(event) => setPageFilter(event.target.value)}
+              clearLabel={t("search")}
+              onChange={setPageFilter}
             />
             {filteredPage.map((term) => (
-              <button key={term} type="button" className="vd-text-btn" onClick={() => void openTerm(term)}>
+              <Button key={term} variant="text" onClick={() => void openTerm(term)}>
                 {term}
-              </button>
+              </Button>
             ))}
           </div>
         ) : null}
         {tab === "search" ? (
           <div className="vd-ext-body">
-            <input
-              className="vd-ext-search"
+            <SearchInput
               value={lookup.query}
               placeholder={t("searchOffline")}
-              onChange={(event) => lookup.setQuery(event.target.value)}
+              clearLabel={t("search")}
+              onChange={lookup.setQuery}
             />
             <p className="vd-plain-meta">{t("searchScopeHint")}</p>
             <TermList items={lookup.items} selectedId={selected?.id} onSelect={lookup.setSelectedId} />
             <TermDetail term={selected} />
-            <button type="button" className="vd-primary-btn" onClick={saveNote}>
+            <Button variant="primary" onClick={saveNote}>
               {t("saveNote")}
-            </button>
+            </Button>
           </div>
         ) : null}
         {tab === "notes" ? (
@@ -139,11 +157,13 @@ function SidePanelBody({ lookup }: { lookup: ReturnType<typeof useLookup> }) {
           </div>
         ) : null}
       </div>
-      <footer className="vd-ext-foot">
-        <span className="vd-plain-meta">
-          {lookup.source === "bridge" ? t("syncMac") : t("cacheIdb")} · {lookup.elapsedMs.toFixed(1)} ms
-        </span>
-      </footer>
+      <StatusBar
+        left={
+          <span>
+            {lookup.source === "bridge" ? t("syncMac") : t("cacheIdb")} · {lookup.elapsedMs.toFixed(1)} ms
+          </span>
+        }
+      />
     </div>
   );
 }

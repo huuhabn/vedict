@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useI18n } from "@vedict/ui";
+import { Button, useI18n } from "@vedict/ui";
 import type { Domain, TargetLanguage } from "@vedict/schemas";
 import {
   explainTerm,
@@ -74,9 +74,9 @@ export function AiExplainCard({
           </p>
         </header>
         <p className="vd-plain-meta">{t("aiKeyLocal")}</p>
-        <button type="button" className="vd-primary-btn" onClick={onOpenSettings}>
+        <Button variant="primary" onClick={onOpenSettings}>
           {t("openAiSettings")}
-        </button>
+        </Button>
       </section>
     );
   }
@@ -121,12 +121,12 @@ export function AiExplainCard({
             </p>
           </div>
           <div className="vd-ai-actions">
-            <button type="button" className="vd-text-btn" onClick={() => void run()}>
+            <Button variant="text" onClick={() => void run()}>
               {t("regenerate")}
-            </button>
-            <button type="button" className="vd-text-btn" onClick={onOpenSettings}>
+            </Button>
+            <Button variant="text" onClick={onOpenSettings}>
               BYOK
-            </button>
+            </Button>
           </div>
         </header>
         <p className="vd-ai-meaning">{result.meaning}</p>
@@ -146,13 +146,9 @@ export function AiExplainCard({
           <span className="vd-plain-meta">
             {result.latencyMs} ms · {result.tokensUsed} tokens · temp {settings.aiByok.temperature}
           </span>
-          <button
-            type="button"
-            className="vd-primary-btn"
-            onClick={() => onContribute(result)}
-          >
+          <Button variant="primary" onClick={() => onContribute(result)}>
             {t("contributeAi")}
-          </button>
+          </Button>
         </footer>
       </section>
     );
@@ -168,9 +164,9 @@ export function AiExplainCard({
       </header>
       <p className="vd-plain-meta">{t("aiIdle")}</p>
       {error ? <p className="vd-plain-meta">{error}</p> : null}
-      <button type="button" className="vd-primary-btn" onClick={() => void run()}>
+      <Button variant="primary" onClick={() => void run()}>
         {t("runAi")}
-      </button>
+      </Button>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nProvider } from "@vedict/ui";
+import "./lib/fonts";
 import "@vedict/ui/styles.css";
 import "./app.css";
 import { DEFAULT_SETTINGS, getSettings, hideSpotlight, type AppSettings } from "./lib/api";
@@ -20,7 +21,7 @@ function SpotlightWindow() {
   return (
     <I18nProvider lang={settings.uiLanguage}>
       <div className="vd-spotlight-window vd-ui-root">
-        <SpotlightPanel settings={settings} onClose={() => void hideSpotlight()} />
+        <SpotlightPanel standalone settings={settings} onClose={() => void hideSpotlight()} />
       </div>
     </I18nProvider>
   );
